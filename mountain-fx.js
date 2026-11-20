@@ -461,7 +461,16 @@
     // scena powstaje z wyprzedzeniem ekranu, żeby wejście nie startowało od pustego miejsca
     new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); build(m, i); applyState(); pause(m); } },
       { rootMargin: '600px 0px' }).observe(m.stage);
-    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { m.stage.classList.add('visible'); o.disconnect(); } },
+    // Wejście dopiero z całym obrazkiem (audyt 2026-11-20, zgłoszenie autora): makieta ładuje się
+    // leniwie, a na wolnym łączu przeglądarka rysuje ją od góry w miarę pobierania — wjeżdżała
+    // z płasko uciętym dołem. Czekamy na cały plik osobnym obrazkiem (ten sam adres, więc z pamięci
+    // podręcznej) — nie na <img class="still">, bo przy makietach z WebGL jest ukryty i leniwy,
+    // więc nigdy by się nie pobrał. Najwyżej 4 s: makieta nie może zawisnąć niewidoczna.
+    const gotowy = () => Promise.race([
+      new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = m.src; if (i.decode) i.decode().then(ok, ok); }),
+      new Promise(ok => setTimeout(ok, 4000)),
+    ]);
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); gotowy().then(() => m.stage.classList.add('visible')); } },
       { threshold: .3 }).observe(m.stage);
     new IntersectionObserver(e => { m.visible = e[0].isIntersecting; pause(m); wake(); }).observe(m.stage);
   });
