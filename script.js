@@ -658,6 +658,8 @@
     pokazPrzyciski();
     if (open) {
       updateProfil();
+      // szerokość paska przewijania panelu — krzyżyk wyrównuje się do treści, nie do krawędzi okna
+      document.documentElement.style.setProperty("--menu-sb", `${menu.offsetWidth - menu.clientWidth}px`);
       document.documentElement.classList.remove("tb-schowany");
       const link = menu.querySelector(`.route a[href="#${current}"]`) ?? menu.querySelector(".route a");
       const widoczny = link && link.offsetParent ? link : ktory;

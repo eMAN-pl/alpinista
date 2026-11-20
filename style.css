@@ -2969,3 +2969,15 @@ html:not(.tb-schowany) .progress,
   --sp-head: calc(var(--line) * 2);
   font-size: var(--fs);
 }
+
+/* Krzyżyk przy krawędzi treści panelu, nie strony (autor, 2026-11-20). W pasku stoi tam, gdzie
+   wypada przy pełnej szerokości strony; w panelu z prawej jego prawa krawędź ma się zgadzać
+   z prawą krawędzią kart i wykresu: 40 px wcięcia panelu − 11 px wolnego pola wokół ikony
+   w przycisku 44 px + szerokość paska przewijania panelu (--menu-sb, script.js). */
+@media (min-width: 64em) {
+  .menu-open .topbar .tb-menu {
+    position: fixed;
+    top: 10px;
+    right: calc(29px + var(--menu-sb, 0px));
+  }
+}
