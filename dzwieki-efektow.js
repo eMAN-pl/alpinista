@@ -196,8 +196,7 @@
     return {t: .45, v: 500};
   }
   function blyskIle(btn) {
-    let n = btn.closest('.line');
-    do { n = n && n.nextElementSibling; } while (n && !n.classList.contains('line'));
+    const n = btn.closest('.line');                 // zapalnikiem jest linijka z liczeniem
     return n && /sześciu/.test(n.textContent) ? 6 : 9;
   }
   function choinkaCzasy() {                       // światło i zapala się, gdy u ≤ smooth(p/.35) + .02

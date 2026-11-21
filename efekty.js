@@ -639,12 +639,11 @@
       }},
 
     /* Błysk (wstęp, „Błysk. / Liczysz do dziewięciu. / Grzmot.”): błyskawica, ciche liczenie
-       przy następnej linijce i grzmot jako drżenie. Drugi „Błysk.” liczy do sześciu i grzmi
+       pod klikniętą linijką z liczeniem i grzmot jako drżenie. Druga („Tym razem doliczasz do sześciu”) liczy do sześciu i grzmi
        mocniej — burza jest bliżej. Pierwszy zapalnik eseju, zaraz po burzy z intro. */
     blysk: { dur: 4800,
       init(s){
-        let n = s.btn.closest('.line');
-        do { n = n && n.nextElementSibling; } while (n && !n.classList.contains('line'));
+        const n = s.btn.closest('.line');                // zapalnikiem jest sama linijka z liczeniem
         s.ile = n && /sześciu/.test(n.textContent) ? 6 : 9;
         s.dur = 620 + s.ile*334 + 1500;
         // Liczenie idzie pionowo pod linijką, cyfra pod cyfrą, i zostaje na stronie (autor, 16.11):
