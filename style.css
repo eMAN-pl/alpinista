@@ -362,7 +362,7 @@ p.lost-back {
 
 article {
   position: relative;      /* układ odniesienia dla warstwy szkieletu (efekt „Klik”) */
-  padding: 0 var(--edge) 10rem;
+  padding: 0 var(--edge);  /* bez dołu: artykuł kończy się częścią końcową (.koniec), 2026-12-06 */
   overflow-x: clip;        /* nic szerszego od ekranu nie rozpycha strony na boki */
 }
 
@@ -2597,14 +2597,19 @@ html:not(.menu-open):not(.nad-zdjeciem) .topbar {
 
 .autor-blok {
   max-width: var(--measure);
-  margin: var(--sp-chapter) auto 0;
+  margin: 72px auto 0;   /* podpis zaraz pod ostatnim zdaniem, przypisy pod nim (autor, 2026-12-06) */
 }
 
 .koniec {
   position: relative;
   margin: var(--sp-chapter) calc(-1 * var(--edge)) 0;
-  padding: 0 var(--edge) 6rem;
+  padding: 0 var(--edge) 72px;
   isolation: isolate;
+  /* Zdjęcie jest przyklejone i ma wysokość ekranu. Gdy pod pożegnaniem było mniej treści,
+     wystawało za koniec strony i zostawiało pustą mgłę pod drobnym drukiem. */
+  min-height: 100vh;
+  min-height: 100svh;
+  box-sizing: border-box;
 }
 
 .kn-tlo {
@@ -2821,7 +2826,7 @@ html:not(.menu-open):not(.nad-zdjeciem) .topbar {
    Zamknięcie drogi: podziękowanie pismem metadanych, hasło krojem nagłówków, białe przyciski
    plików (te same co w „Sprzęcie”); pod linią drobny druk: ©, RSS i „na samą górę”. */
 .stopka {
-  margin-top: var(--sp-chapter);
+  margin-top: 0;
   position: relative;   /* nad przyklejonym tłem zakończenia (zdjęcie z mgłą), które inaczej ją przygaszało */
   z-index: 2;
   padding: 0 var(--edge);
@@ -2834,8 +2839,14 @@ html:not(.menu-open):not(.nad-zdjeciem) .topbar {
 html.js.nav-on.przy-stopce .profile-nav { opacity: 0; visibility: hidden; }   /* mocniej niż .js.nav-on */
 
 .stopka-in {
-  padding: clamp(56px, 9vw, 96px) 0 clamp(44px, 7vw, 72px);
   text-align: center;
+}
+
+/* Pożegnanie stoi na początku części końcowej, nad przyklejonym zdjęciem (2026-12-06) */
+.pozegnanie {
+  position: relative;
+  z-index: 2;
+  color: var(--text-quiet);
 }
 
 .stopka-dzieki {
@@ -2887,7 +2898,8 @@ html.js.nav-on.przy-stopce .profile-nav { opacity: 0; visibility: hidden; }   /*
 .stopka-druk a span { margin: 0; color: inherit; }
 
 @media print {
-  .stopka { display: none; }
+  .stopka,
+  .pozegnanie { display: none; }
 }
 
 /* Metryczka „O tekście” bliżej źródeł: odstęp rozdziału (4 linie) plus własny był za duży (autor, 2026-11-19) */

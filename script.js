@@ -615,11 +615,11 @@
   menuTlo.setAttribute("aria-hidden", "true");
   menuTlo.addEventListener("click", () => setMenu(false));
   menu?.before(menuTlo);
-  // Wysokościomierz gaśnie, gdy na ekranie jest stopka (style.css, .przy-stopce)
-  const stopka = document.querySelector(".stopka");
-  if (stopka && "IntersectionObserver" in window) {
+  // Wysokościomierz gaśnie, gdy na ekranie jest pożegnanie (style.css, .przy-stopce)
+  const pozegnanie = document.querySelector(".pozegnanie");
+  if (pozegnanie && "IntersectionObserver" in window) {
     new IntersectionObserver(([w]) => document.documentElement.classList.toggle("przy-stopce", w.isIntersecting))
-      .observe(stopka.querySelector(".stopka-in") ?? stopka);
+      .observe(pozegnanie);
   }
   // gradient przy górnej krawędzi panelu tylko po przewinięciu — nad niczym nie zasłania treści
   menu?.addEventListener("scroll", () => menu.classList.toggle("przewiniete", menu.scrollTop > 4), { passive: true });
@@ -993,7 +993,7 @@
   }
   // roboczy mikser autora: panel głośności każdego dźwięku (dzwiek.js)
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new URLSearchParams(location.search).has("mikser")) wczytajDzwiek().catch(() => {});
-
+  
   // Głośnik z wyborem (autor, 2026-11-19): w ciszy kliknięcie rozwija dwie drogi — same odgłosy
   // gór albo odgłosy z muzyką; gdy cokolwiek gra, kliknięcie wycisza wszystko naraz. Wybór
   // przy okazji mówi czytelnikowi, że muzyka w ogóle jest (wcześniej tylko w „Sprzęcie”).
