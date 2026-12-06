@@ -69,9 +69,11 @@
       { n: E('winda'), przy: /Winda działa/, tlumi: .35, glos: .7, dal: [0, 0] },
       { n: E('kroki-lekkie'), dl: [6, 11], pierwszy: [40, 60], przerwa: [25, 45], glos: .8, dal: [.2, .7] } ],
     everest: [
-      { n: E('maska'), dl: [6, 10], pierwszy: [15, 25], przerwa: [45, 75], glos: .6, dal: [0, .2] },
-      { n: E('kroki-snieg-2'), dl: [6, 12], pierwszy: [6, 10], przerwa: [25, 45], glos: .8, dal: [.2, .7] },
-      { n: E('snieg-gleboki'), dl: [6, 10], pierwszy: [30, 45], przerwa: [35, 60], glos: .8, dal: [.3, .8] } ],
+      // maska tlenowa to motyw rozdziału (autor, 2026-12-06): Twój własny oddech — przy uchu, ze środka,
+      // często i wyraźnie; gra razem z krokami (obok), a wiatr na ten czas lekko ustępuje
+      { n: E('maska'), dl: [10, 16], pierwszy: [3, 6], przerwa: [18, 32], glos: 1.25, dal: [0, 0], obok: true, tlumi: .75 },
+      { n: E('kroki-snieg-2'), dl: [6, 12], pierwszy: [10, 16], przerwa: [30, 50], glos: .8, dal: [.2, .7] },
+      { n: E('snieg-gleboki'), dl: [6, 10], pierwszy: [35, 50], przerwa: [45, 70], glos: .8, dal: [.3, .8] } ],
     'babia-gora': [
       { n: E('podmuch'), dl: [8, 14], pierwszy: [12, 20], przerwa: [30, 55], glos: .6, dal: [0, .5], obok: true },
       { n: E('piarg'), dl: [6, 11], pierwszy: [5, 9], przerwa: [22, 40], glos: .8, dal: [.2, .7] } ],
