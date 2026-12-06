@@ -482,15 +482,9 @@ hr {
   display: flex;
 }
 
-/* Wstęp kończy się na przyciskach: dalsza część czeka na decyzję. Bez JS całość
-   jest widoczna od razu, więc tekst nigdy nie przepada. */
-.js .wybor-dalej {
-  display: none;
-}
-
-.js .wybor-dalej.jest {
-  display: block;
-}
+/* Wspólna część wstępu jest widoczna zawsze (autor, 2026-12-06): kto nie kliknął, przechodził
+   od „Idziesz dalej?” prosto do dioramy Pilska i omijał pytanie „Czy naprawdę wiesz, jak się
+   wspinać?”. Przyciski odsłaniają już tylko trzy akapity swojej wersji (.wybor-odp). */
 
 .js .wybor-odp {
   display: none;
@@ -1924,7 +1918,6 @@ article.is-shaken {
   }
 
   /* Bez przycisków zostaje cały wstęp i oba zakończenia — tak jak na stronie bez JS */
-  .js .wybor-dalej,
   .js .wybor-odp {
     display: block;
   }

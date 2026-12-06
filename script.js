@@ -875,6 +875,7 @@
   // --- Wybór we wstępie ---
   // „Idziesz dalej?” — dwa przyciski, jedna decyzja. Oba zakończenia są w HTML od
   // początku (bez JS widać je razem), tutaj tylko odsłaniamy wybrane i zamykamy wybór.
+  // Wspólna część pod nimi jest widoczna zawsze, także bez kliknięcia (2026-12-06).
   // Decyzja nie jest zapamiętywana: nowa wizyta zaczyna się tym samym pytaniem.
 
   const wybor = document.querySelector(".wybor");
@@ -885,7 +886,6 @@
       if (!przycisk || przycisk.getAttribute("aria-disabled") === "true") return;
       const odp = document.getElementById(przycisk.getAttribute("aria-controls"));
       odp?.classList.add("jest");
-      document.querySelector(".wybor-dalej")?.classList.add("jest");
       przycisk.setAttribute("aria-expanded", "true");
       // aria-disabled zamiast disabled (2026-12-06): disabled zdejmował fokus z przycisku, więc
       // klawiatura i czytnik ekranu lądowały na początku strony. Oba zostają w kolejce Tab,
