@@ -41,7 +41,55 @@
   // Epizody: krótkie fragmenty nagrania w losowych odstępach, pod tłem rozdziału (autor, 2026-11-16 —
   // kroki na śniegu w Gran Paradiso „budują obraz”). Każdy z innego miejsca nagrania, z innej strony
   // i z innej odległości, więc się nie powtarzają. dl i przerwa w sekundach: [od, do].
-  const EPIZODY = { 'gran-paradiso': { n: 'kroki-snieg', dl: [5, 9], przerwa: [10, 26] } };
+  //
+  // 2026-12-06: autor dorzucił nagrania do każdego rozdziału (assets/audio/epizody/, przycięte
+  // i wyrównane przez tools/epizody.py). Rozdział może mieć ich kilka, każde ma własny rytm:
+  //   dl       — fragment o losowej długości z losowego miejsca nagrania; bez dl gra całe (caly)
+  //   przerwa  — odstęp między kolejnymi zagraniami; pierwszy — opóźnienie pierwszego po wejściu
+  //   max      — najwyżej tyle razy na jedną wizytę w rozdziale (śmiech dzieci nie może męczyć)
+  //   glos     — mnożnik głośności; dal — [min, max] odległości (0 = tuż obok, 1 = daleko, głucho)
+  //   przy     — gra raz, gdy akapit z tym wzorcem dojdzie do środka ekranu (zamiast w losowych odstępach)
+  //   tlumi    — na czas zagrania tło rozdziału schodzi do tej części głośności (winda: wiatr cichnie)
+  // Dwa epizody naraz nie grają (poza tymi z „obok: true”) — następny czeka, aż poprzedni skończy.
+  const E = n => `epizody/${n}`;
+  const EPIZODY = {
+    pilsko: [
+      { n: E('smiech-dzieci'), pierwszy: [25, 45], przerwa: [80, 150], max: 3, glos: .55, dal: [.55, 1] } ],
+    'dolina-pieciu-stawow': [
+      { n: E('kroki-skaly'), pierwszy: [6, 12], przerwa: [22, 45], glos: .8, dal: [.2, .7] },
+      { n: E('serce'), dl: [6, 9], pierwszy: [40, 60], przerwa: [70, 120], glos: .6, dal: [.6, .8] } ],
+    'kozi-wierch': [
+      { n: E('kroki-szlak'), dl: [10, 18], pierwszy: [5, 10], przerwa: [20, 40], glos: 1.4, dal: [.1, .6] } ],
+    mnich: [
+      { n: E('wspinaczka'), dl: [6, 12], pierwszy: [5, 9], przerwa: [18, 32], glos: 1.2, dal: [0, .4] },
+      { n: E('karabinek'), pierwszy: [20, 35], przerwa: [45, 80], glos: .7, dal: [0, .3] },
+      { n: E('sprzet'), dl: [3, 6], pierwszy: [35, 55], przerwa: [40, 70], glos: .7, dal: [0, .4] },
+      { n: E('oddech-ciezki'), dl: [5, 8], pierwszy: [60, 90], przerwa: [60, 100], glos: .6, dal: [0, .2] } ],
+    marmolada: [
+      { n: E('winda'), przy: /Winda działa/, tlumi: .35, glos: .7, dal: [0, 0] },
+      { n: E('kroki-lekkie'), dl: [6, 11], pierwszy: [40, 60], przerwa: [25, 45], glos: .8, dal: [.2, .7] } ],
+    everest: [
+      { n: E('maska'), dl: [6, 10], pierwszy: [15, 25], przerwa: [45, 75], glos: .6, dal: [0, .2] },
+      { n: E('kroki-snieg-2'), dl: [6, 12], pierwszy: [6, 10], przerwa: [25, 45], glos: .8, dal: [.2, .7] },
+      { n: E('snieg-gleboki'), dl: [6, 10], pierwszy: [30, 45], przerwa: [35, 60], glos: .8, dal: [.3, .8] } ],
+    'babia-gora': [
+      { n: E('podmuch'), dl: [8, 14], pierwszy: [12, 20], przerwa: [30, 55], glos: .6, dal: [0, .5], obok: true },
+      { n: E('piarg'), dl: [6, 11], pierwszy: [5, 9], przerwa: [22, 40], glos: .8, dal: [.2, .7] } ],
+    rysy: [
+      { n: E('piarg'), dl: [6, 11], pierwszy: [5, 9], przerwa: [22, 40], glos: .8, dal: [.2, .7] } ],
+    'gran-paradiso': [
+      { n: 'kroki-snieg', dl: [5, 9], pierwszy: [3, 7], przerwa: [10, 26] } ],
+    grossglockner: [
+      { n: E('potok-kamienie'), pierwszy: [6, 12], przerwa: [35, 60], glos: .8, dal: [.2, .7] },
+      { n: E('wichura'), dl: [8, 15], pierwszy: [20, 30], przerwa: [35, 60], glos: .55, dal: [0, .4], obok: true } ],
+    skalka: [
+      { n: E('kroki-lod'), dl: [5, 9], pierwszy: [5, 9], przerwa: [20, 40], glos: .8, dal: [.1, .6] } ],
+    'mont-blanc': [
+      { n: E('kroki-buty'), dl: [5, 9], pierwszy: [5, 9], przerwa: [20, 38], glos: .9, dal: [.1, .6] } ],
+  };
+  // Wstęp: zmęczony oddech, kiedy slajdy się skończyły i czytelnik stoi przy „Idę dalej / Zawracam”.
+  // Raz na wczytanie strony i tylko, jeśli wybór jeszcze nie padł (autor, 2026-12-06).
+  const ODDECH_WSTEPU = { n: E('oddech-wstep'), glos: .9, dal: [0, 0], tlumi: .6 };
   const MUZYKA_ROZDZIALU = { pilsko: 'pilsko', 'dolina-pieciu-stawow': 'dolina', 'kozi-wierch': 'kozi', mnich: 'mnich', marmolada: 'marmolada', everest: 'everest', 'babia-gora': 'babia-gora', rysy: 'rysy', 'gran-paradiso': 'gran-paradiso', grossglockner: 'grossglockner', skalka: 'skalka', 'mont-blanc': 'mont-blanc' };     // rozdział → utwór; wstęp dochodzi po wyborze
   const PRZENIK = 4, WEJSCIE = 2, WYJSCIE = 1.2;
 
@@ -133,7 +181,7 @@
   }
   const bufory = new Map();                    // nazwa → Promise<AudioBuffer>
   function bufor(n) {
-    if (!bufory.has(n)) bufory.set(n, fetch(`${BAZA}assets/audio/tlo/${n}.mp3`)
+    if (!bufory.has(n)) bufory.set(n, fetch(`${BAZA}assets/audio/${n.includes('/') ? n : 'tlo/' + n}.mp3`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(dane => new Promise((ok, blad) => {
         // 22 050 Hz: połowa pamięci; starsze Safari znają tylko wersję z callbackiem
@@ -141,7 +189,8 @@
         let dek; try { dek = new OAC(2, 1, 22050); } catch { dek = kontekst(); }
         const p = dek.decodeAudioData(dane, ok, blad); if (p && p.then) p.then(ok, blad);
       }))
-      .then(b => { [b.od, b.do] = zszyj(b); return b; })
+      // epizody grają raz od początku do końca — szew pętli zjadłby im ostatnie 80 ms
+      .then(b => { if (n.includes('/')) { b.od = 0; b.do = b.duration; } else [b.od, b.do] = zszyj(b); return b; })
       .catch(e => { bufory.delete(n); throw e; }));
     return bufory.get(n);
   }
@@ -189,6 +238,7 @@
     const m = solo ? null : (muzykaWlaczona() ? MUZYKA_ROZDZIALU[id] || null : null);
     if (!muzSolo && m !== muzTeraz) { if (muzTeraz) muzCisza(muzTeraz, 3); muzTeraz = m; if (m) muzGraj(m, szybkoMuzyka ? .8 : 2.5); }
     epizodyDla(wlaczone() && !solo ? id : null);
+    sprawdzAkapity();
     sprawdzCisze();
     if (n === teraz) return;
     if (teraz) cisza(teraz, czas);
@@ -197,7 +247,7 @@
     // następne tło dociąga się po chwili w tym samym rozdziale — przejście nie czeka na sieć
     clearTimeout(dociag);
     const dalej = nastepny(id);
-    sprzataj([n, dalej, EPIZODY[id]?.n].filter(Boolean));
+    sprzataj([n, dalej, ...(EPIZODY[id] || []).map(e => e.n), ...(oddechGra ? [ODDECH_WSTEPU.n] : [])].filter(Boolean));
     // muzyka następnego rozdziału też dociąga się zawczasu (sam plik, bez dekodowania)
     const i = sekcje.findIndex(x => x.id === id), mDalej = muzykaWlaczona() ? MUZYKA_ROZDZIALU[sekcje[i + 1]?.id] : null;
     if ((dalej || mDalej) && !solo) dociag = setTimeout(() => { if (dalej) bufor(dalej).catch(() => {}); if (mDalej) muzPlik(mDalej).catch(() => {}); }, 6000);
@@ -210,7 +260,7 @@
 
   // schowana karta milczy; powrót wznawia
   document.addEventListener('visibilitychange', () => { if (!A) return;
-    if (document.hidden) { if (teraz) { cisza(teraz, .4); teraz = null; } if (muzTeraz) { muzCisza(muzTeraz, .4); muzTeraz = null; } clearTimeout(epTimer); epRozdzial = null; }
+    if (document.hidden) { if (teraz) { cisza(teraz, .4); teraz = null; } if (muzTeraz) { muzCisza(muzTeraz, .4); muzTeraz = null; } epStop(); epRozdzial = null; }
     else wybierz(WEJSCIE); });
 
   // ---------- zaprojektowana cisza (2026-11-17) ----------
@@ -237,29 +287,67 @@
 
   // ---------- epizody ----------
   const los = ([a, b]) => a + Math.random()*(b - a);
-  let epTimer = 0, epRozdzial = null;
+  let epTimery = [], epRozdzial = null, epKoniec = 0, oddechGra = false, oddechByl = false;
+  const epGrane = new Map();                   // epizod → ile razy w tej wizycie
+  const epAkapity = new Map();                 // epizod z „przy” → akapit (szukany raz)
+  const wybor = document.querySelector('.wybor');
+  function epStop() { epTimery.forEach(clearTimeout); epTimery = []; }
   function epizodyDla(id) {
     if (id === epRozdzial) return;
-    clearTimeout(epTimer); epRozdzial = id;
-    const e = EPIZODY[id]; if (!e) return;
-    bufor(e.n).catch(() => {});
-    const nastepny = pierwszy => { epTimer = setTimeout(() => {
-      if (epRozdzial !== id || !wlaczone()) return;
-      epizod(e); nastepny(false); }, 1000*(pierwszy ? 3 + Math.random()*4 : los(e.przerwa))); };
-    nastepny(true);
+    epStop(); epRozdzial = id; epGrane.clear();
+    for (const e of EPIZODY[id] || []) {
+      bufor(e.n).catch(() => {});
+      if (e.przy) continue;                    // te gra akapit, nie zegar
+      const kolejny = pierwszy => epTimery.push(setTimeout(() => {
+        if (epRozdzial !== id || !wlaczone()) return;
+        if ((epGrane.get(e) || 0) >= (e.max ?? Infinity)) return;
+        // dwa naraz nie grają: ten czeka, aż poprzedni skończy, i jeszcze 2–5 s
+        const czeka = e.obok ? 0 : epKoniec - A.currentTime;
+        if (czeka > 0) { epTimery.push(setTimeout(() => kolejny(null), 1000*(czeka + 2 + Math.random()*3))); return; }
+        epGrane.set(e, (epGrane.get(e) || 0) + 1);
+        epizod(e).then(() => kolejny(false)); }, pierwszy === null ? 0 : 1000*los(pierwszy ? e.pierwszy || [3, 7] : e.przerwa)));
+      kolejny(true);
+    }
+  }
+  // akapity-zapalniki: sprawdzane razem z przewijaniem (wybierz) — raz na wczytanie strony
+  function sprawdzAkapity() {
+    if (!A || !wlaczone() || solo) return;
+    // oddech wstępu: przyciski wyboru na środku ekranu, wybór jeszcze nie padł
+    if (!oddechByl && epRozdzial === 'wstep' && wybor && !wybor.querySelector('[aria-expanded="true"]')) {
+      const r = wybor.getBoundingClientRect();
+      if (r.top > innerHeight*.15 && r.bottom < innerHeight*.9) { oddechByl = oddechGra = true;
+        epizod(ODDECH_WSTEPU).finally(() => { oddechGra = false; }); }
+    }
+    for (const e of EPIZODY[epRozdzial] || []) {
+      if (!e.przy || e.bylo) continue;
+      if (!epAkapity.has(e)) epAkapity.set(e, akapit(epRozdzial, e.przy));
+      const p = epAkapity.get(e); if (!p) continue;
+      const r = p.getBoundingClientRect();
+      if (r.top < innerHeight*.6 && r.bottom > innerHeight*.15) { e.bylo = true; epizod(e); }
+    }
   }
   async function epizod(e) {
     let b; try { b = await bufor(e.n); } catch { return; }
-    const d = los(e.dl), od = b.od + Math.random()*Math.max(0, b.do - b.od - d), t = A.currentTime + .05;
-    const blisko = Math.random(), v = poziomTla(e.n)*(.45 + .55*blisko);
+    const caly = !e.dl, d = caly ? b.do - b.od : Math.min(los(e.dl), b.do - b.od);
+    const od = caly ? b.od : b.od + Math.random()*Math.max(0, b.do - b.od - d), t = A.currentTime + .05;
+    const [d0, d1] = e.dal || [0, 1], dal = d0 + Math.random()*(d1 - d0);
+    const v = poziomTla(e.n)*(e.glos ?? 1)*(1 - .55*dal);
     const s = A.createBufferSource(), lp = A.createBiquadFilter(), g = A.createGain();
-    s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 2500 + 9500*blisko;   // dalej = głuszej
+    s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 12000 - 9500*dal;    // dalej = głuszej
     s.connect(lp).connect(g);
-    if (A.createStereoPanner) { const p = A.createStereoPanner(), x = (Math.random()*2 - 1)*.7;
+    if (A.createStereoPanner) { const p = A.createStereoPanner(), x = (Math.random()*2 - 1)*.7*(e.dal?.[1] === 0 ? 0 : 1);   // „tuż przy uchu” (winda, oddech) gra ze środka
       p.pan.setValueAtTime(x, t); p.pan.linearRampToValueAtTime(Math.max(-1, Math.min(1, x + (Math.random() - .5)*.4)), t + d);
       g.connect(p).connect(grupaTla); } else g.connect(grupaTla);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 1.2); g.gain.setValueAtTime(v, t + d - 1.5); g.gain.linearRampToValueAtTime(0, t + d);
+    // całe nagranie ma własne wejście i wyjście; fragment wchodzi i schodzi łagodnie
+    const we = caly ? .05 : Math.min(1.2, d/4), wy = caly ? .2 : Math.min(1.5, d/3);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + we); g.gain.setValueAtTime(v, t + d - wy); g.gain.linearRampToValueAtTime(0, t + d);
     s.start(t, od); s.stop(t + d + .1);
+    if (!e.obok) epKoniec = Math.max(epKoniec, t + d);
+    // tło ustępuje miejsca (winda: wiatr cichnie) i wraca po zagraniu
+    const tlo = teraz && sciezki[teraz];
+    if (e.tlumi && tlo) { glos(tlo, poziomTla(teraz)*e.tlumi, 2);
+      setTimeout(() => { if (teraz && sciezki[teraz] === tlo && tlo.gra) glos(tlo, poziomTla(teraz), 3); }, 1000*Math.max(0, d - 2.5)); }
+    return new Promise(ok => setTimeout(ok, 1000*d));
   }
 
   // ---------- whoosh slajdów wstępu: wariant B wybrany przez autora (przechodzący wiatr) ----------
@@ -443,8 +531,13 @@
     wiersz('grupy', 'efekty', 'Dźwięki efektów');
     wiersz('grupy', 'muzyka', 'Muzyka');
     naglowek('Tła');
-    for (const [id, e] of Object.entries(EPIZODY)) wiersz('tla', e.n, `${sekcje.find(x => x.id === id)?.dataset.nazwa || id} — kroki (epizody)`,
-      ['test', () => { kontekst(); A.resume(); epizod(e); }]);
+    naglowek('Epizody (co jakiś czas pod tłem)');
+    const juz = new Set();
+    for (const [id, lista] of [['wstep', [ODDECH_WSTEPU]], ...Object.entries(EPIZODY)]) for (const e of lista) {
+      if (juz.has(e.n)) continue; juz.add(e.n);
+      const gdzie = Object.entries(EPIZODY).filter(([, l]) => l.some(x => x.n === e.n)).map(([i]) => sekcje.find(x => x.id === i)?.dataset.nazwa || i);
+      wiersz('tla', e.n, `${(gdzie.length ? gdzie : ['Wstęp']).join(', ')} — ${e.n.replace('epizody/', '')}`,
+        ['test', () => { kontekst(); A.resume(); epizod(e); }]); }
     for (const n of Object.keys(NAZWY)) wiersz('tla', n, NAZWY[n], ['słuchaj', b => {
       kontekst(); A.resume();
       solo = solo === n ? null : n;

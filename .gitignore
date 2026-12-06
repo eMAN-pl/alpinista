@@ -47,6 +47,8 @@
 !/assets/audio/muzyka/*
 # Nagrania do efektów (np. grzmot po błysku we wstępie), skrócone.
 !/assets/audio/efekty/*
+# Epizody rozdziałów (kroki, karabinek, winda…): przycięte i wyrównane przez tools/epizody.py; źródła w assets/audio/tlo-temp/ zostają lokalnie.
+!/assets/audio/epizody/*
 
 # Makiety gór: moduł i pliki (assets/makiety-gor/ to materiał roboczy, zostaje lokalnie)
 !/mountain-fx.js
