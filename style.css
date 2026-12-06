@@ -482,9 +482,15 @@ hr {
   display: flex;
 }
 
-/* Wspólna część wstępu jest widoczna zawsze (autor, 2026-12-06): kto nie kliknął, przechodził
-   od „Idziesz dalej?” prosto do dioramy Pilska i omijał pytanie „Czy naprawdę wiesz, jak się
-   wspinać?”. Przyciski odsłaniają już tylko trzy akapity swojej wersji (.wybor-odp). */
+/* Wstęp kończy się na przyciskach: dalsza część czeka na decyzję. Bez JS całość
+   jest widoczna od razu, więc tekst nigdy nie przepada. */
+.js .wybor-dalej {
+  display: none;
+}
+
+.js .wybor-dalej.jest {
+  display: block;
+}
 
 .js .wybor-odp {
   display: none;
@@ -645,6 +651,13 @@ hr + h3 {
 
 .chapter {
   margin-top: calc(var(--sp-chapter) / 2);
+}
+
+/* Pierwszy rozdział (Pilsko) stoi tuż pod przyciskami „Idę dalej / Zawracam”: diorama
+   odciągała wzrok od wyboru. Większy odstęp — 40 px na telefonie, 64 px na komputerze
+   (autor, 2026-12-06). */
+.intro + .chapter {
+  margin-top: calc(var(--sp-chapter) / 2 + clamp(40px, 5vw, 64px));
 }
 
 /* Granica rozdziału: kreska na szerokość kolumny, z równym powietrzem po obu stronach.
@@ -1918,6 +1931,7 @@ article.is-shaken {
   }
 
   /* Bez przycisków zostaje cały wstęp i oba zakończenia — tak jak na stronie bez JS */
+  .js .wybor-dalej,
   .js .wybor-odp {
     display: block;
   }
