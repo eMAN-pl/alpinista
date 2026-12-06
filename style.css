@@ -1750,7 +1750,7 @@ article.is-shaken {
 }
 
 /* Przyklejona do prawej krawędzi. Próg: kolumna + 6rem + najdłuższa aktywna nazwa
-   („Via ferrata na Skalce 1236”, ~190px) + 40px marginesu + pasek przewijania
+   („Via ferrata na Skalce 1231”, ~190px) + 40px marginesu + pasek przewijania
    mieszczą się od ~1360px. */
 @media (min-width: 85em) {
   .profile-nav {

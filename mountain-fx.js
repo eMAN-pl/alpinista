@@ -403,6 +403,10 @@
     // (WebP trzyma tam bloki 16×16 px) — krawędzie makiet robiły się schodkowe.
     const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) return;                                       // bez WebGL: sam obrazek z unoszeniem
+    // Każda makieta ma własny kontekst WebGL (12 na stronie), a Chrome na Androidzie trzyma ich
+    // mniej i najstarszy po cichu traci. Płótno robi się wtedy puste, a obrazek pod nim jest
+    // ukryty (.gl-on) — makieta znikała. Po utracie wracamy do zwykłego obrazka (2026-12-06).
+    cv.addEventListener('webglcontextlost', () => M.stage.classList.remove('gl-on'));
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
