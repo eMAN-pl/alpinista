@@ -519,22 +519,32 @@ hr {
   transition: transform 0.15s, background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.wybor-opcja:not([disabled]):hover,
-.wybor-opcja:not([disabled]):focus-visible {
-  border-color: var(--text);
-  background: var(--text);
+/* Najechanie i fokus nie zmieniają już koloru na szary (2026-12-06): przycisk w szarym wyglądał
+   na zablokowany, a na telefonie stan po dotknięciu zostawał. Fokus z klawiatury to wyraźna
+   obwódka w kolorze akcentu. */
+.wybor-opcja:not([aria-disabled="true"]):hover {
   transform: translateY(-1px);
 }
 
-.wybor-opcja[disabled] {
+.wybor-opcja:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wybor-opcja[aria-disabled="true"] {
   cursor: default;
 }
 
-.wybor-opcja[disabled]:not([aria-expanded="true"]) {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--text) 14%, var(--bg));
-  color: color-mix(in srgb, var(--text) 45%, var(--bg));
+/* Po wyborze drugi przycisk to droga, której nie wybrano — obrys, pełny kolor tekstu,
+   bez szarości „zablokowanego” przycisku (autor, 2026-12-06: Zawracam to równorzędny wybór). */
+.wybor-opcja[aria-disabled="true"]:not([aria-expanded="true"]) {
+  border-color: color-mix(in srgb, var(--text) 45%, transparent);
+  background: transparent;
+  color: var(--text);
 }
+
+/* odsłonięty tekst dostaje fokus dla czytników ekranu — bez ramki wokół akapitów */
+.wybor-odp:focus { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .wybor-opcja {

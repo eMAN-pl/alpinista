@@ -882,12 +882,17 @@
     const opcje = [...wybor.querySelectorAll(".wybor-opcja")];
     wybor.addEventListener("click", (event) => {
       const przycisk = event.target.closest(".wybor-opcja");
-      if (!przycisk || przycisk.disabled) return;
+      if (!przycisk || przycisk.getAttribute("aria-disabled") === "true") return;
       const odp = document.getElementById(przycisk.getAttribute("aria-controls"));
       odp?.classList.add("jest");
       document.querySelector(".wybor-dalej")?.classList.add("jest");
       przycisk.setAttribute("aria-expanded", "true");
-      for (const o of opcje) o.disabled = true;
+      // aria-disabled zamiast disabled (2026-12-06): disabled zdejmował fokus z przycisku, więc
+      // klawiatura i czytnik ekranu lądowały na początku strony. Oba zostają w kolejce Tab,
+      // a czytnik słyszy, który wybrano.
+      for (const o of opcje) o.setAttribute("aria-disabled", "true");
+      // Fokus na odsłoniętym tekście: czytnik ekranu od razu go czyta, a Tab idzie dalej w treść.
+      if (odp) { odp.tabIndex = -1; odp.focus({ preventScroll: true }); }
       echoWyboru(przycisk.dataset.wybor);
       // podmuch przy decyzji — gra, jeśli czytelnik ma włączone dźwięki (dzwiek.js, autor 2026-11-16)
       dispatchEvent(new CustomEvent("dzwiek:wybor", { detail: { wybor: przycisk.dataset.wybor } }));
