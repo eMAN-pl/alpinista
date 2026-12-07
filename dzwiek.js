@@ -537,6 +537,11 @@
       .mikser button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
       .mikser .mk-gora { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
       .mikser .mk-gora b { margin-right: auto; } .mikser.mk-zwiniety .mk-tresc { display: none; }
+      .mikser details.mk-r { border-top: 1px solid var(--rule); }
+      .mikser details.mk-r > summary { cursor: pointer; padding: 7px 0; font-weight: 600; letter-spacing: .02em; }
+      .mikser details.mk-r[open] > summary { color: var(--accent); }
+      .mikser .mk-g { padding-left: 10px; border-left: 1px solid color-mix(in srgb, var(--rule) 60%, transparent); margin-bottom: 6px; }
+      .mikser .mk-g h3 { margin-top: 6px; }
       .mikser textarea { width: 100%; height: 90px; margin-top: 6px; font: inherit; background: none; color: var(--text); border: 1px solid var(--rule); }
     </style>
     <div class="mk-gora"><b>Mikser</b><button data-a="korekta" aria-pressed="${KOREKTA}">korekta: ${KOREKTA ? 'wł.' : 'wył.'}</button><button data-a="kopiuj">kopiuj</button><button data-a="zeruj">na 1,00</button><button data-a="zwin">zwiń</button></div>
@@ -546,18 +551,20 @@
     const lista = panel.querySelector('.mk-lista');
     const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(MIX)); } catch {} odswiezPoziomy(); window.Dzwieki?.ustaw(MIX); };
     const wiersze = [];
-    function wiersz(grupa, k, nazwa, akcja) {
+    function wiersz(grupa, k, nazwa, akcja, cel) {
       const w = document.createElement('div'); w.className = 'mk-w';
       w.innerHTML = '<span></span><span class="mk-p"></span><input type="range" min="0" max="3" step="0.05"><output></output>';
       w.firstChild.textContent = nazwa;
       const suw = w.querySelector('input'), out = w.querySelector('output');
       suw.setAttribute('aria-label', 'Głośność: ' + nazwa);
       const pokaz = () => { const v = MIX[grupa][k] ?? 1; suw.value = v; out.textContent = '×' + v.toFixed(2); out.classList.toggle('mk-z', v !== 1); };
-      suw.addEventListener('input', () => { MIX[grupa][k] = +suw.value; pokaz(); zapisz(); });
-      if (akcja) { const b = document.createElement('button'); b.type = 'button'; b.textContent = akcja[0]; b.addEventListener('click', () => akcja[1](b)); w.querySelector('.mk-p').append(b); }
-      pokaz(); wiersze.push(pokaz); lista.append(w);
+      // ten sam klucz bywa w kilku rozdziałach (wspólne tło, epizod) — po ruchu odświeżają się wszystkie kopie
+      suw.addEventListener('input', () => { MIX[grupa][k] = +suw.value; wiersze.forEach(f => f()); zapisz(); });
+      let b = null;
+      if (akcja) { b = document.createElement('button'); b.type = 'button'; b.textContent = akcja[0]; b.addEventListener('click', () => akcja[1](b)); w.querySelector('.mk-p').append(b); }
+      pokaz(); wiersze.push(pokaz); (cel || lista).append(w); return b;
     }
-    const naglowek = t => { const h = document.createElement('h3'); h.textContent = t; lista.append(h); };
+    const naglowek = (t, cel) => { const h = document.createElement('h3'); h.textContent = t; (cel || lista).append(h); return h; };
     // Scena rozdziału (autor, 2026-12-07): oś czasu tła, muzyki i epizodów z głośnością z miksera.
     // Narzędzie leży w robocze/ (zostaje lokalnie, jak cały mikser) — tu tylko dostęp do danych.
     window.__dzwiekScena = { EPIZODY, ODDECH_WSTEPU, TLA, NAZWY, MUZYKA, MUZYKA_ROZDZIALU, LUFS, ODDECH, poziomTla, poziomMuzyki,
@@ -577,31 +584,57 @@
     wiersz('grupy', 'wstep', 'Whoosh wstępu');
     wiersz('grupy', 'efekty', 'Dźwięki efektów');
     wiersz('grupy', 'muzyka', 'Muzyka');
-    naglowek('Epizody (co jakiś czas pod tłem)');
-    const juz = new Set();
-    for (const [id, lista] of [['wstep', [ODDECH_WSTEPU]], ...Object.entries(EPIZODY)]) for (const e of lista) {
-      if (juz.has(e.n)) continue; juz.add(e.n);
-      const gdzie = Object.entries(EPIZODY).filter(([, l]) => l.some(x => x.n === e.n)).map(([i]) => sekcje.find(x => x.id === i)?.dataset.nazwa || i);
-      wiersz('tla', e.n, `${(gdzie.length ? gdzie : ['Wstęp']).join(', ')} — ${e.n.replace('epizody/', '')}`,
-        ['test', () => { kontekst(); A.resume(); epizod(e); }]); }
-    naglowek('Tła');
-    for (const n of Object.keys(NAZWY)) wiersz('tla', n, NAZWY[n], ['słuchaj', b => {
+    // Rozdziały (autor, 2026-12-07): każdy rozdział to akordeon, w środku osobno muzyka, tło,
+    // dodatkowe dźwięki (epizody) i efekty. Wspólne tła i epizody mają jeden suwak w kilku miejscach.
+    const KLUCZ_OTWARTYCH = 'alpinista:mikser-otwarte';
+    let otwarte = null; try { otwarte = JSON.parse(localStorage.getItem(KLUCZ_OTWARTYCH) || 'null'); } catch {}
+    if (!Array.isArray(otwarte)) otwarte = [rozdzial()];
+    const nazwaR = id => id === 'wstep' ? 'Wstęp' : sekcje.find(x => x.id === id)?.dataset.nazwa || id;
+    const akordeony = {};
+    const akordeon = (id, tytul) => {
+      const d = document.createElement('details'); d.className = 'mk-r'; d.dataset.r = id; d.open = otwarte.includes(id);
+      const s = document.createElement('summary'); s.textContent = tytul; d.append(s);
+      const grupy = {};
+      for (const [k, t] of [['muzyka', 'Muzyka'], ['tlo', 'Tło'], ['epizody', 'Dodatkowe dźwięki'], ['efekty', 'Efekty']]) {
+        const g = document.createElement('div'); g.className = 'mk-g'; g.hidden = true; naglowek(t, g); d.append(g); grupy[k] = g; }
+      d.addEventListener('toggle', () => { otwarte = [...panel.querySelectorAll('details.mk-r[open]')].map(x => x.dataset.r);
+        try { localStorage.setItem(KLUCZ_OTWARTYCH, JSON.stringify(otwarte)); } catch {} });
+      lista.append(d); return akordeony[id] = grupy;
+    };
+    const do_ = (id, gr) => { const g = akordeony[id][gr]; g.hidden = false; return g; };
+    const wspolne = (id, inne) => { const r = inne.filter(x => x !== id).map(nazwaR); return r.length ? ` · wspólne z: ${r.join(', ')}` : ''; };
+    const sluchajTla = n => ['słuchaj', b => {
       kontekst(); A.resume();
       solo = solo === n ? null : n;
-      panel.querySelectorAll('[data-solo]').forEach(x => x.setAttribute('aria-pressed', 'false'));
-      b.dataset.solo = n; b.setAttribute('aria-pressed', String(solo === n));
+      panel.querySelectorAll('[data-solo]').forEach(x => x.setAttribute('aria-pressed', String(solo === x.dataset.solo)));
       wybierz(1.5);
-    }]);
-    naglowek('Muzyka');
-    for (const n of Object.keys(MUZYKA)) wiersz('muzyka', n, MUZYKA[n], ['słuchaj', b => {
+    }];
+    const sluchajMuzyki = n => ['słuchaj', () => {
       kontekst(); A.resume();
-      if (muzSolo) { muzCisza(muzSolo, .8); if (muzSolo === n) { muzSolo = null; b.setAttribute('aria-pressed', 'false'); muzTeraz = null; wybierz(1); return; } }
-      panel.querySelectorAll('[data-msolo]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      const stop = muzSolo === n;
+      if (muzSolo) muzCisza(muzSolo, .8);
+      panel.querySelectorAll('[data-msolo]').forEach(x => x.setAttribute('aria-pressed', String(!stop && x.dataset.msolo === n)));
+      if (stop) { muzSolo = null; muzTeraz = null; wybierz(1); return; }
       if (muzTeraz) { muzCisza(muzTeraz, .8); muzTeraz = null; }
-      muzSolo = n; b.dataset.msolo = n; b.setAttribute('aria-pressed', 'true'); muzGraj(n, 1); }]);
-    naglowek('Wstęp');
-    wiersz('wstep', 'whoosh', 'Whoosh slajdów (3 podmuchy)', ['test', () => { kontekst(); A.resume();
-      const t = A.currentTime + .05; [1, .92, .84].forEach((n, i) => whoosh(n, t + i*2.5)); }]);
+      muzSolo = n; muzGraj(n, 1); }];
+    const testEp = e => ['test', () => { kontekst(); A.resume(); epizod(e); }];
+    for (const sek of sekcje) {
+      const id = sek.id, nr = parseInt(sek.dataset.numer);
+      akordeon(id, nr > 0 ? `${nr}. ${nazwaR(id)}` : nazwaR(id));
+      const muz = id === 'wstep' ? 'wybor' : MUZYKA_ROZDZIALU[id];
+      if (muz && MUZYKA[muz]) { const b = wiersz('muzyka', muz, MUZYKA[muz].replace(/^.*? — /, ''), sluchajMuzyki(muz), do_(id, 'muzyka'));
+        b.dataset.msolo = muz; b.setAttribute('aria-pressed', String(muzSolo === muz)); }
+      const tlo = TLA[id];
+      if (tlo) { const b = wiersz('tla', tlo, (NAZWY[tlo] || tlo).replace(/^.*? — /, '') + wspolne(id, Object.keys(TLA).filter(x => TLA[x] === tlo)),
+        sluchajTla(tlo), do_(id, 'tlo')); b.dataset.solo = tlo; b.setAttribute('aria-pressed', String(solo === tlo)); }
+      for (const e of id === 'wstep' ? [ODDECH_WSTEPU] : EPIZODY[id] || [])
+        wiersz('tla', e.n, e.n.replace('epizody/', '') + wspolne(id, Object.keys(EPIZODY).filter(x => EPIZODY[x].some(y => y.n === e.n))),
+          testEp(e), do_(id, 'epizody'));
+      if (id === 'wstep') wiersz('wstep', 'whoosh', 'whoosh slajdów (3 podmuchy)', ['test', () => { kontekst(); A.resume();
+        const t = A.currentTime + .05; [1, .92, .84].forEach((n, i) => whoosh(n, t + i*2.5)); }], do_(id, 'efekty'));
+    }
+    // refreny wracają w całym eseju — osobny akordeon na końcu
+    akordeon('refreny', 'Refreny (cały esej)');
     // dźwięki efektów: lista z modułu (wczytuje się od razu w trybie miksera)
     const OPIS = {
       blysk: 'Wstęp — błysk i grzmot', dlugo: 'Pilsko — czy długo jeszcze', drzenie: 'Dolina — moje dłonie', odpadasz: 'Mnich — odpadasz',
@@ -613,11 +646,15 @@
       bidon: 'Mont Blanc — bidon', cyk: 'refren — cyk', klik: 'refren — klik', wtf: 'refren — WTF', 'wtf-stary': 'refren — WTF (Orla Perć)',
     };
     window.__dzwiekScena.OPIS = OPIS;
+    const ROZDZ_EFEKTU = { 'Wstęp': 'wstep', Pilsko: 'pilsko', Dolina: 'dolina-pieciu-stawow', Mnich: 'mnich', Marmolada: 'marmolada', Everest: 'everest',
+      'Babia Góra': 'babia-gora', Rysy: 'rysy', 'Gran Paradiso': 'gran-paradiso', Skalka: 'skalka', Grossglockner: 'grossglockner', 'Mont Blanc': 'mont-blanc' };
     efekty().then(() => {
       window.Dzwieki?.ustaw(MIX);
-      naglowek('Efekty');
-      const lista = (window.Dzwieki?.lista() || []).filter(n => OPIS[n]).sort((a, b) => OPIS[a].localeCompare(OPIS[b], 'pl'));
-      for (const n of lista) wiersz('efekty', n, OPIS[n], ['graj', () => { kontekst(); A.resume(); window.Dzwieki.graj(n); }]);
+      for (const n of (window.Dzwieki?.lista() || []).filter(n => OPIS[n])) {
+        const [pref, opis] = OPIS[n].split(' — ');
+        const id = akordeony[ROZDZ_EFEKTU[pref]] ? ROZDZ_EFEKTU[pref] : 'refreny';
+        wiersz('efekty', n, opis, ['graj', () => { kontekst(); A.resume(); window.Dzwieki.graj(n); }], do_(id, 'efekty'));
+      }
     }).catch(() => {});
     panel.addEventListener('click', async e => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
