@@ -797,8 +797,10 @@
       s.start(Math.max(t, A.currentTime + .005), .07, .25); }).catch(() => uderz(o, t, {f: 3500, q: 2, dur: .004, vol: .3}));
     for (let x = .3; x < 1.55; x += .16) uderz(o, t + x, {f: 1700, q: 3, dur: .008, vol: .13, typ: 'bandpass'});
   }
+  // odmowa ma też środek pasma (ok. 200–400 Hz): sam bas 75–150 Hz ginie w głośnikach laptopa i telefonu
   function testOdmowa(o, t) {
-    ton(o, t, {f: 150, f2: 118, dur: .26, vol: .42, typ: 'triangle', atak: .006});
+    ton(o, t, {f: 196, f2: 150, dur: .26, vol: .45, typ: 'triangle', atak: .006});
+    ton(o, t, {f: 392, f2: 300, dur: .2, vol: .14, atak: .006});
     ton(o, t, {f: 75, f2: 60, dur: .3, vol: .3, atak: .006});
     uderz(o, t, {f: 260, q: .8, dur: .05, vol: .3, typ: 'lowpass', szum: 'brown'});
   }
@@ -844,7 +846,7 @@
   // ustawienia autora z miksera (wszystkie efekty ×0,4, moje dłonie ×1,5, odpadasz ×1,55, zrób ruch ×1,2,
   // tlen ×1,2) leżą w dzwiek.js (DOMYSLNE_EFEKTOW) — tu kopia tylko dla strony testowej bez dzwiek.js.
   // Mikser zapisuje wartości, nie mnożniki: wpis zastępuje domyślną (klucz alpinista:mikser-4).
-  const DOMYSLNE = (window.Dzwiek && window.Dzwiek.DOMYSLNE_EFEKTOW) || { grupa: .4, efekty: { drzenie: 1.5, odpadasz: 1.55, ruch: 1.2, tlen: 1.2 } };
+  const DOMYSLNE = (window.Dzwiek && window.Dzwiek.DOMYSLNE_EFEKTOW) || { grupa: .4, efekty: { drzenie: 1.5, odpadasz: 1.55, ruch: 1.2, tlen: 1.2, test: 2.5 } };
   const poziom = n => (MIX.efekty?.[n] ?? DOMYSLNE.efekty[n] ?? 1)*(MIX.grupy?.efekty ?? DOMYSLNE.grupa);
 
   // ---------- przełącznik, głośność, podpięcie pod silnik ----------

@@ -144,7 +144,7 @@
   // a po wpisaniu wartości do kodu nic się nie liczy podwójnie — klucza nie trzeba już podbijać
   // (autor, 2026-12-07: reset do 1,00 był mylący). Brak wpisu = wartość domyślna z kodu.
   // Domyślne efektów też tutaj (jedno źródło); dzwieki-efektow.js czyta je z window.Dzwiek.
-  const DOMYSLNE_EFEKTOW = { grupa: .4, efekty: { drzenie: 1.5, odpadasz: 1.55, ruch: 1.2, tlen: 1.2 } };
+  const DOMYSLNE_EFEKTOW = { grupa: .4, efekty: { drzenie: 1.5, odpadasz: 1.55, ruch: 1.2, tlen: 1.2, test: 2.5 } };
   const domyslna = (grupa, k) => grupa === 'efekty' ? DOMYSLNE_EFEKTOW.efekty[k] ?? 1
     : grupa === 'grupy' && k === 'efekty' ? DOMYSLNE_EFEKTOW.grupa : POZIOMY[grupa]?.[k] ?? 1;
   const KLUCZ = 'alpinista:mikser-4';
