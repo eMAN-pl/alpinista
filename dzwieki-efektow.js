@@ -12,7 +12,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -630,20 +630,22 @@
       return 1.8;
     },
 
-    // WTF i WTF z Orlej Perci: nagranie glitcha (kave_msri, Pixabay; autor 2026-11-16).
+    // WTF i WTF z Orlej Perci: nagranie glitcha. Od 2026-12-07 glitch2.mp3 (autor), wcześniej glitch.mp3
+    // (kave_msri, Pixabay). glitch2 jest dłuższy (2,3 s zamiast 1,2) i o ok. 4 dB głośniejszy (RMS −17,5
+    // zamiast −21,5), więc głośności niżej o ten sam krok (×.63), żeby refren stał tam, gdzie stał.
     // Każde odtworzenie trochę inaczej (prędkość ±6%); refren WTF z każdym kliknięciem głośniej.
     wtf(o, t) {
       wtfLevel = Math.min(6, wtfLevel + 1); const L = wtfLevel;
-      probka('glitch').then(b => { const s = A.createBufferSource(), g = gain(.7 + .05*L);
+      probka('glitch').then(b => { const s = A.createBufferSource(), g = gain(.63*(.7 + .05*L));
         s.buffer = b; s.playbackRate.value = .94 + R()*.12; s.connect(g).connect(o); s.start(Math.max(t, A.currentTime + .005)); })
         .catch(() => S['wtf~'](o, t));
-      return 2;
+      return 2.4;
     },
     'wtf-stary'(o, t) {
-      probka('glitch').then(b => { const s = A.createBufferSource(), g = gain(.85);
+      probka('glitch').then(b => { const s = A.createBufferSource(), g = gain(.63*.85);
         s.buffer = b; s.playbackRate.value = .9 + R()*.1; s.connect(g).connect(o); s.start(Math.max(t, A.currentTime + .005)); })
         .catch(() => S['wtf-stary~'](o, t));
-      return 2;
+      return 2.4;
     },
     enter(o, t, btn) {                             // pisanie pytania i wysłanie; dymki łapie obserwator
       const em = btn.parentElement && [...btn.parentElement.querySelectorAll('em')].find(e => btn.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
