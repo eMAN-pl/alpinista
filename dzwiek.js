@@ -89,8 +89,9 @@
     'mont-blanc': [
       { n: E('kroki-buty'), dl: [5, 9], pierwszy: [5, 9], przerwa: [20, 38], glos: .9, dal: [.1, .6] } ],
   };
-  // Wstęp: zmęczony oddech, kiedy slajdy się skończyły i czytelnik stoi przy „Idę dalej / Zawracam”.
-  // Raz na wczytanie strony i tylko, jeśli wybór jeszcze nie padł (autor, 2026-12-06).
+  // Wstęp: zmęczony oddech, kiedy czytelnik dojdzie do tekstu zaraz po slajdach („Idziesz od ośmiu
+  // godzin.”). Przy „Zegarek pokazuje tętno 174.” już go słychać (autor, 2026-12-07; wcześniej grał
+  // przy przyciskach wyboru). Raz na wczytanie strony.
   const ODDECH_WSTEPU = { n: E('oddech-wstep'), glos: .9, dal: [0, 0], tlumi: .6 };
   // Partytura (2026-12-07): zamiast losowych reguł rozdział może mieć zapisany układ — każde
   // zagranie z momentem od wejścia w rozdział (t), długością (d), odległością (dal) i głośnością.
@@ -307,7 +308,7 @@
   let epTimery = [], epRozdzial = null, epKoniec = 0, oddechGra = false, oddechByl = false;
   const epGrane = new Map();                   // epizod → ile razy w tej wizycie
   const epAkapity = new Map();                 // epizod z „przy” → akapit (szukany raz)
-  const wybor = document.querySelector('.wybor');
+  const poczatekWstepu = document.querySelector('#wstep > p');
   function epStop() { epTimery.forEach(clearTimeout); epTimery = []; }
   function epizodyDla(id) {
     if (id === epRozdzial) return;
@@ -339,18 +340,22 @@
   // akapity-zapalniki: sprawdzane razem z przewijaniem (wybierz) — raz na wczytanie strony
   function sprawdzAkapity() {
     if (!A || !wlaczone() || solo) return;
-    // oddech wstępu: przyciski wyboru na środku ekranu, wybór jeszcze nie padł
-    if (!oddechByl && epRozdzial === 'wstep' && wybor && !wybor.querySelector('[aria-expanded="true"]')) {
-      const r = wybor.getBoundingClientRect();
-      if (r.top > innerHeight*.15 && r.bottom < innerHeight*.9) { oddechByl = oddechGra = true;
-        epizod(ODDECH_WSTEPU).finally(() => { oddechGra = false; }); }
+    // oddech wstępu: pierwszy akapit pod slajdami wszedł na ekran (dolne 15% się nie liczy)
+    if (!oddechByl && epRozdzial === 'wstep' && poczatekWstepu) {
+      const r = poczatekWstepu.getBoundingClientRect();
+      if (r.top < innerHeight*.85 && r.bottom > 0) { oddechByl = oddechGra = true;
+        // opóźnienie i głośność może ustawić autor w scenie miksera (partytura wstępu: „oddech”)
+        const o = {...ODDECH_WSTEPU, ...(ustawienia('wstep')?.oddech || {})};
+        setTimeout(() => { if (epRozdzial === 'wstep' && wlaczone()) epizod(o).finally(() => { oddechGra = false; }); else oddechGra = false; },
+          1000*(o.opoznienie || 0)); }
     }
     for (const e of epLista(epRozdzial)) {
       if (!e.przy || e.bylo) continue;
       if (!epAkapity.has(e)) epAkapity.set(e, akapit(epRozdzial, e.przy instanceof RegExp ? e.przy : new RegExp(e.przy)))   // z partytury przychodzi tekst;
       const p = epAkapity.get(e); if (!p) continue;
       const r = p.getBoundingClientRect();
-      if (r.top < innerHeight*.6 && r.bottom > innerHeight*.15) { e.bylo = true; epizod(e); }
+      if (r.top < innerHeight*.6 && r.bottom > innerHeight*.15) { e.bylo = true; const id = epRozdzial;
+        setTimeout(() => { if (epRozdzial === id && wlaczone()) epizod(e); }, 1000*(e.opoznienie || 0)); }   // opóźnienie po dojściu do akapitu
     }
   }
   // z — jedno zagranie z partytury: {d, dal, glos}; bez z wszystko losowane z reguł
