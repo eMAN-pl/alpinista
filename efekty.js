@@ -1271,24 +1271,24 @@
      trzy identyczne bloki po kolei, rośnie tylko licznik kroków.
      Teksty kroków dobierane po zdaniu, które stoi przy Klik (pierwszy pasujący wzorzec). */
   const KLIK_SKRYPTY = [
-    [/Kolejna aplikacja/, { kroki: [['Przeanalizowano 214 aplikacji'], ['Znaleziono lukę na rynku'], ['Zaprojektowano unikalną propozycję wartości']],
-      koniec: 'Gotowe · podobieństwo do istniejących: 98%' }],
-    [/wtórny design/, { kroki: [['Zebrano inspiracje'], ['Wygenerowano 12 wariantów'], ['Wybrano ten najbardziej podobny do reszty']],
-      koniec: 'Gotowe · oryginalność: w normie' }],
-    [/Research bez pokrycia/, { kroki: [['Rozmowy z użytkownikami', 'pominięto'], ['Dane', 'wygenerowano'], ['Sformułowano wnioski']],
-      koniec: 'Gotowe · źródła: 0' }],
+    [/Kolejna aplikacja/, { kroki: [['Przeanalizowano 214 aplikacji o tym samym'], ['Znaleziono lukę na rynku', 'zajęła ją wczoraj aplikacja nr 215'], ['Jako przewagę konkurencyjną dodano tryb ciemny']],
+      koniec: 'Gotowe · aplikacja nr 216' }],
+    [/wtórny design/, { kroki: [['Zebrano inspiracje', 'z tego samego feedu co wszyscy'], ['Wygenerowano 12 wariantów'], ['Wybrano ten, który najbardziej przypomina pozostałe 11']],
+      koniec: 'Gotowe · wygląda znajomo. Bo jest.' }],
+    [/Research bez pokrycia/, { kroki: [['Rozmowy z użytkownikami', 'pominięto'], ['Persona', 'wygenerowana'], ['Cytaty z wywiadów', 'też']],
+      koniec: 'Gotowe · respondenci: 0 · pewność: 97%' }],
     [/Generujemy ogłoszenie/, { kroki: [['Opisano stanowisko na podstawie 40 innych ogłoszeń'], ['Dodano „dynamiczny zespół”']],
       koniec: 'Gotowe · opublikowano' }],
     [/wygenerowane odpowiedzi/, { kroki: [['Przeczytano ogłoszenie', 'model'], ['Dopasowano doświadczenie do wymagań']],
       koniec: 'Gotowe · dopasowanie: 100%' }],
     [/Wygenerowane historie/, { kroki: [['Wymyślono porażkę, z której wiele się nauczyłem']], koniec: 'Gotowe' }],
     [/Wygenerowane prace/, { kroki: [['Wygenerowano portfolio'], ['Dodano opis procesu', 'którego nie było']], koniec: 'Gotowe' }],
-    [/Również wygenerowane/, { kroki: [['Napisano podziękowanie'], ['Empatia', 'wygenerowana']], koniec: 'Gotowe · wysłano 300 razy' }],
+    [/Również wygenerowane/, { kroki: [['Napisano podziękowanie'], ['Imię kandydata', 'wstawione automatycznie'], ['Empatia', 'wygenerowana']], koniec: 'Gotowe · wysłano 300 razy · przeczytano 0' }],
     [/test na człowieczeństwo/, { kroki: [['Test na człowieczeństwo', 'pominięto']], koniec: 'Gotowe' }],
-    [/ruchów palców/, { kroki: [['Zrozumienie problemu', 'przekazano modelowi']], koniec: 'Gotowe · myślałeś przez 0 s' }],
+    [/ruchów palców/, { kroki: [['Zadanie wklejono do okienka'], ['Zrozumienie problemu', 'przekazano modelowi']], koniec: 'Gotowe · myślałeś przez 0 s' }],
   ];
-  const KLIK_SERIA = { kroki: [['Przeczytano poprzednią wersję'], ['Wygenerowano nową'], ['Nadpisano tę, która działała']],
-    koniec: n => `Gotowe · wykonano ${3*n} kroków` };
+  const KLIK_SERIA = { kroki: [['Przeczytano poprzednią wersję'], ['Uznano, że działa podejrzanie dobrze'], ['Nadpisano ją nową']],
+    koniec: n => ['', 'Gotowe · naprawiono 1 błąd · dodano 3', 'Gotowe · naprawiono 3 · dodano 9'][n] || 'Gotowe · jesteśmy tam, skąd wyszliśmy' };
   const KLIK_ZAPAS = { kroki: [['Wygenerowano odpowiedź']], koniec: 'Gotowe' };
   // rytm: blok wchodzi, po 260 ms rozwija kroki, krok co KLIK_TEMPO, zwinięcie 250 ms po ostatnim
   const KLIK_TEMPO = 320, KLIK_ROZWIN = 260;
