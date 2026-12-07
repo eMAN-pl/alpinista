@@ -13,7 +13,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3', puf: 'puf.mp3', oszus: 'freesound_community-rocks-6129.mp3', shipit: 'dragon-studio-crowd-cheer-and-applause-406644.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3', puf: 'puf.mp3', oszus: 'freesound_community-rocks-6129.mp3', shipit: 'dragon-studio-crowd-cheer-and-applause-406644.mp3', piorun: 'u_q2hb2391vb-thunder-clap-521194.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -199,7 +199,7 @@
   // Nagrania (autor, 2026-12-07: „brzmi metalicznie / jak przez ścianę”) idą bez pogłosu przeglądarki.
   // Pogłos 3,4 s był robiony pod syntezę; nagrania mają własną przestrzeń i druga warstwa je mętniła.
   // Kompresor zostaje (przy skale ściska najwyżej 1 dB). Syntetyczne zapasy („nazwa~”) mają pogłos jak dawniej.
-  const NAGRANIA = new Set(['klik', 'puf', 'oszus', 'shipit', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
+  const NAGRANIA = new Set(['klik', 'puf', 'oszus', 'shipit', 'burza', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
   // Przegląd pogłosu efektów syntetycznych (autor, 2026-12-07). Tylko lokalnie, do porównania w mikserze:
   // „propozycja” = krótszy pogłos (1,6 s zamiast 3,4) i osobna ilość dla każdego efektu:
   //   0   — ciało i ekran, z bliska: oddech, serce, mysz, klawiatura, celownik, dmuchnięcie
@@ -390,8 +390,19 @@
       for (let i = 0; i < 90; i++) { const u = R(); uderz(o, t + u*d, {f: 2500 + R()*4000, q: 3, dur: .004, vol: .08*envF(u, .08, .2), pan: R()*2 - 1}); }
       // każdy grzmot z miejsca uderzenia: wysoko, raz z lewej, raz z prawej, w różnej odległości
       const strony = [R()*.35, .65 + R()*.3, .2 + R()*.6].sort(() => R() - .5);
-      [.14, .44, .73].forEach((at, i) => { const dal = [.1, .25, 0][i];
+      const zapasGrzmot = () => [.14, .44, .73].forEach((at, i) => { const dal = [.1, .25, 0][i];
         grzmot(miejsce(o, W*strony[i], H*.12, .1 + dal), t + at*d, {moc: [1, .85, 1.1][i]*(przestrzen ? 1.3 : 1), dal, opozn: .06}); });
+      // Nagranie autora (thunder-clap-521194, 7,2 s: cisza do 0,45 s, trzask, potem toczący się grzmot).
+      // „Pioruny uderzały w wierzchołki obok, na tyle blisko, że hałas był fizyczny” — trzask pada prawie
+      // razem z błyskiem (+60 ms). Trzy uderzenia z tego samego pliku: każde z innego miejsca, odrobinę
+      // inaczej nastrojone (nie brzmią jak kopia), drugie dalej i ciszej; ogon wycisza się po ok. 3–4,5 s.
+      probka('piorun').then(b => [.14, .44, .73].forEach((at, i) => {
+        const dal = [.1, .25, 0][i], moc = [1, .75, 1.1][i], sp = [.96, 1.05, .92][i];
+        const t0 = Math.max(t + at*d + .06, A.currentTime + .005), s = A.createBufferSource(), g = gain(0);
+        s.buffer = b; s.playbackRate.value = sp; s.connect(g).connect(miejsce(o, W*strony[i], H*.12, .1 + dal));
+        g.gain.setValueAtTime(.7*moc, t0); g.gain.setValueAtTime(.7*moc, t0 + 3); g.gain.linearRampToValueAtTime(0, t0 + 4.5);
+        s.start(t0, .45, 4.6);
+      })).catch(zapasGrzmot);
       return d + 3;
     },
     wiatr(o, t) {                                  // narasta przez 60% i faluje
