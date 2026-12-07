@@ -690,13 +690,13 @@
         .catch(() => S['wtf-stary~'](o, t));
       return 2.4;
     },
-    // Sernik (Marmolada, 2026-12-07): glitch2 przy podmianie akapitu na halucynację i ciszej przy
-    // powrocie (efekty.js: powrót w 9,9 s). Czas dla silnika krótki, żeby tło nie stało przyciszone 10 s.
+    // Sernik (Marmolada, 2026-12-07): glitch2 przy podmianie akapitu na halucynację i drugi raz, tak samo,
+    // przy powrocie (efekty.js: powrót w 5 s) — oba jak WTF na Orlej Perci.
     sernik(o, t) {
-      probka('glitch').then(b => { [[t, .63*.85, 1], [t + 9.9, .63*.55, 1.08]].forEach(([tt, gl, sp]) => {
+      probka('glitch').then(b => { [[t, .63*.85, .95], [t + 5, .63*.85, .95]].forEach(([tt, gl, sp]) => {
         const s = A.createBufferSource(), g = gain(gl); s.buffer = b; s.playbackRate.value = sp;
         s.connect(g).connect(o); s.start(Math.max(tt, A.currentTime + .005)); }); }).catch(() => S['wtf-stary~'](o, t));
-      return 2.4;
+      return 7.6;
     },
     enter(o, t, btn) {                             // pisanie pytania i wysłanie; dymki łapie obserwator
       const em = btn.parentElement && [...btn.parentElement.querySelectorAll('em')].find(e => btn.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
