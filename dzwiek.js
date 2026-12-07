@@ -62,11 +62,14 @@
       { n: E('kroki-szlak'), dl: [10, 18], pierwszy: [5, 10], przerwa: [20, 40], glos: 1.4, dal: [.1, .6] } ],
     mnich: [
       { n: E('wspinaczka'), dl: [6, 12], pierwszy: [5, 9], przerwa: [18, 32], glos: 1.2, dal: [0, .4] },
-      { n: E('karabinek'), pierwszy: [20, 35], przerwa: [45, 80], glos: .7, dal: [0, .3] },
-      { n: E('sprzet'), dl: [3, 6], pierwszy: [35, 55], przerwa: [40, 70], glos: .7, dal: [0, .4] },
+      // karabinek i sprzęt są ciche i subtelne — mogą grać razem ze wspinaczką albo oddechem (autor, 2026-12-07)
+      { n: E('karabinek'), pierwszy: [20, 35], przerwa: [45, 80], glos: .7, dal: [0, .3], obok: true },
+      { n: E('sprzet'), dl: [3, 6], pierwszy: [35, 55], przerwa: [40, 70], glos: .7, dal: [0, .4], obok: true },
       { n: E('oddech-ciezki'), dl: [5, 8], pierwszy: [60, 90], przerwa: [60, 100], glos: .6, dal: [0, .2] } ],
     marmolada: [
       { n: E('winda'), przy: /Winda działa/, tlumi: .35, glos: .7, dal: [0, 0] },
+      // i drugi raz pod koniec (autor, 2026-12-07): ostatni wagonik w dół odjeżdża, potem „Wszystko staje”
+      { n: E('winda'), przy: /ostatni wagonik/, dl: [9, 12], tlumi: .35, glos: .6, dal: [0, 0] },
       { n: E('kroki-lekkie'), dl: [6, 11], pierwszy: [40, 60], przerwa: [25, 45], glos: .8, dal: [.2, .7] } ],
     everest: [
       // maska tlenowa to motyw rozdziału (autor, 2026-12-06): Twój własny oddech — przy uchu, ze środka,
@@ -92,7 +95,7 @@
   // Wstęp: zmęczony oddech, kiedy czytelnik dojdzie do tekstu zaraz po slajdach („Idziesz od ośmiu
   // godzin.”). Przy „Zegarek pokazuje tętno 174.” już go słychać (autor, 2026-12-07; wcześniej grał
   // przy przyciskach wyboru). Raz na wczytanie strony.
-  const ODDECH_WSTEPU = { n: E('oddech-wstep'), glos: .9, dal: [0, 0], tlumi: .6 };
+  const ODDECH_WSTEPU = { n: E('oddech-wstep'), glos: .55, dal: [0, 0], tlumi: .6 };   // .9 było za głośno (autor, 2026-12-07); ok. −4 dB
   // Partytura (2026-12-07): zamiast losowych reguł rozdział może mieć zapisany układ — każde
   // zagranie z momentem od wejścia w rozdział (t), długością (d), odległością (dal) i głośnością.
   // Układa ją autor w mikserze („scena”: losowanie, przeciąganie kafelków, przenoszenie dźwięków
@@ -627,7 +630,7 @@
       const tlo = TLA[id];
       if (tlo) { const b = wiersz('tla', tlo, (NAZWY[tlo] || tlo).replace(/^.*? — /, '') + wspolne(id, Object.keys(TLA).filter(x => TLA[x] === tlo)),
         sluchajTla(tlo), do_(id, 'tlo')); b.dataset.solo = tlo; b.setAttribute('aria-pressed', String(solo === tlo)); }
-      for (const e of id === 'wstep' ? [ODDECH_WSTEPU] : EPIZODY[id] || [])
+      for (const e of (id === 'wstep' ? [ODDECH_WSTEPU] : EPIZODY[id] || []).filter((e, i, l) => l.findIndex(x => x.n === e.n) === i))
         wiersz('tla', e.n, e.n.replace('epizody/', '') + wspolne(id, Object.keys(EPIZODY).filter(x => EPIZODY[x].some(y => y.n === e.n))),
           testEp(e), do_(id, 'epizody'));
       if (id === 'wstep') wiersz('wstep', 'whoosh', 'whoosh slajdów (3 podmuchy)', ['test', () => { kontekst(); A.resume();
