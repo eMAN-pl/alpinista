@@ -8,6 +8,7 @@
 (() => {
   if (new URLSearchParams(location.search).get('fx')) return;        // tryb klatki: cisza
 
+  let rev = null;
   let A = null, master = null, wet = null, wlaczony = false, prezencja = null, wyjscieE = null;
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
@@ -60,7 +61,7 @@
     let kor = true; try { kor = localStorage.getItem('alpinista:korekta') !== '0'; } catch {}
     prezencja.gain.value = kor ? 2.5 : 0;
     master.connect(prezencja).connect(comp).connect(ctx.destination); wyjscieE = comp;
-    const rev = ctx.createConvolver(); rev.buffer = impuls(ctx, 3.4, 2.4);
+    rev = ctx.createConvolver(); rev.buffer = PROPOZYCJA ? impuls(ctx, 1.6, 2) : impuls(ctx, 3.4, 2.4);
     wet = ctx.createGain(); wet.gain.value = .8; wet.connect(rev).connect(master);
   }
 
@@ -199,6 +200,20 @@
   // Pogłos 3,4 s był robiony pod syntezę; nagrania mają własną przestrzeń i druga warstwa je mętniła.
   // Kompresor zostaje (przy skale ściska najwyżej 1 dB). Syntetyczne zapasy („nazwa~”) mają pogłos jak dawniej.
   const NAGRANIA = new Set(['cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk']);
+  // Przegląd pogłosu efektów syntetycznych (autor, 2026-12-07). Tylko lokalnie, do porównania w mikserze:
+  // „propozycja” = krótszy pogłos (1,6 s zamiast 3,4) i osobna ilość dla każdego efektu:
+  //   0   — ciało i ekran, z bliska: oddech, serce, mysz, klawiatura, celownik, dmuchnięcie
+  //   .1  — na zewnątrz, blisko: zamieć, szron, wiatr, bidon, kroki we dwoje, skrzydło, most, oszust
+  //   .25 — przestrzeń jest treścią: świetliki, choinka, widmo Brockenu, burza, owacja w sali
+  //   .5  — echo w przepaści, celowo: lawinki, kamienie, szczelina (bez zmian)
+  const POGLOS_PROP = { tlen: 0, drzenie: 0, ruch: 0, klik: 0, enter: 0, test: 0, kadr: 0, puf: 0, czolowka: .05,
+    zamiec: .1, szron: .1, wiatr: .1, bidon: .1, dwa: .1, oczami: .1, most: .1, oszus: .1,
+    swietliki: .25, choinka: .25, brocken: .25, burza: .25, shipit: .25, lawinki: .5, kamienie: .5, szczelina: .5 };
+  const LOKALNIE = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  let PROPOZYCJA = false; try { PROPOZYCJA = LOKALNIE && localStorage.getItem('alpinista:poglos') === 'propozycja'; } catch {}
+  const poglosDla = (name, dawny) => NAGRANIA.has(name) ? 0 : PROPOZYCJA && name in POGLOS_PROP ? POGLOS_PROP[name] : dawny;
+  addEventListener('dzwiek:poglos', e => { PROPOZYCJA = LOKALNIE && !!e.detail?.propozycja;
+    if (rev && A) rev.buffer = PROPOZYCJA ? impuls(A, 1.6, 2) : impuls(A, 3.4, 2.4); });
   const GLOS_ODPADASZ = .24;   // RMS ok. −23 dB: między dawną syntezą (−24,4) a pełnym .3 (−21,1)
   const tykCache = new WeakMap();
   function tykniecia(b) {                         // początki tyknięć w nagraniu: skok ponad próg po ciszy
@@ -766,7 +781,7 @@
     const t = A.currentTime + .02, stary = graj.get(name);
     if (stary) stary.stop(t);
     const klucz = staraWersja && S[name + '~'] ? name + '~' : name;
-    const sz = szyna(0, NAGRANIA.has(name) ? 0 : name === 'lawinki' || name === 'kamienie' || name === 'szczelina' ? .5 : .25, (POZIOM[klucz] || 1)*poziom(name));
+    const sz = szyna(0, poglosDla(name, name === 'lawinki' || name === 'kamienie' || name === 'szczelina' ? .5 : .25), (POZIOM[klucz] || 1)*poziom(name));
     const dl = S[klucz](sz.in, t, btn) || 6;
     // tło rozdziału na chwilę cichnie pod efektem (dzwiek.js)
     dispatchEvent(new CustomEvent('dzwiek:efekt', {detail: {nazwa: name, czas: Math.min(dl, 8)}}));

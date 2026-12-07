@@ -534,6 +534,7 @@
     const panel = document.createElement('aside');
     panel.className = 'mikser';
     panel.setAttribute('aria-label', 'Mikser dźwięków (roboczy)');
+    let POGLOS_PROP = false; try { POGLOS_PROP = localStorage.getItem('alpinista:poglos') === 'propozycja'; } catch {}
     panel.innerHTML = `<style>
       .mikser { position: fixed; right: 12px; bottom: 12px; z-index: 200; width: min(380px, calc(100vw - 24px)); max-height: 70vh; overflow: auto;
         padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); color: var(--text);
@@ -553,7 +554,7 @@
       .mikser .mk-g h3 { margin-top: 6px; }
       .mikser textarea { width: 100%; height: 90px; margin-top: 6px; font: inherit; background: none; color: var(--text); border: 1px solid var(--rule); }
     </style>
-    <div class="mk-gora"><b>Mikser</b><button data-a="korekta" aria-pressed="${KOREKTA}">korekta: ${KOREKTA ? 'wł.' : 'wył.'}</button><button data-a="kopiuj">kopiuj</button><button data-a="zeruj">na 1,00</button><button data-a="zwin">zwiń</button></div>
+    <div class="mk-gora"><b>Mikser</b><button data-a="korekta" aria-pressed="${KOREKTA}">korekta: ${KOREKTA ? 'wł.' : 'wył.'}</button><button data-a="poglos" aria-pressed="${POGLOS_PROP}">pogłos: ${POGLOS_PROP ? 'propozycja' : 'obecny'}</button><button data-a="kopiuj">kopiuj</button><button data-a="zeruj">na 1,00</button><button data-a="zwin">zwiń</button></div>
     <div class="mk-tresc"><p style="margin:6px 0 0;color:var(--text-quiet)">Suwak to mnożnik: 1,00 = obecny poziom. „Słuchaj” gra tło bez względu na rozdział, „graj” — dźwięk efektu bez obrazu.</p>
     <div class="mk-lista"></div><textarea hidden readonly></textarea></div>`;
     document.body.append(panel);
@@ -669,6 +670,10 @@
     }).catch(() => {});
     panel.addEventListener('click', async e => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+      if (a === 'poglos') { const on = e.target.getAttribute('aria-pressed') !== 'true';
+        try { localStorage.setItem('alpinista:poglos', on ? 'propozycja' : 'obecny'); } catch {}
+        e.target.textContent = `pogłos: ${on ? 'propozycja' : 'obecny'}`; e.target.setAttribute('aria-pressed', String(on));
+        dispatchEvent(new CustomEvent('dzwiek:poglos', {detail: {propozycja: on}})); }
       if (a === 'korekta') { KOREKTA = !KOREKTA; try { localStorage.setItem(KLUCZ_KOREKTY, KOREKTA ? '1' : '0'); } catch {}
         e.target.textContent = `korekta: ${KOREKTA ? 'wł.' : 'wył.'}`; e.target.setAttribute('aria-pressed', String(KOREKTA));
         ustawKorekte(); dispatchEvent(new CustomEvent('dzwiek:korekta', {detail: {on: KOREKTA}})); }
