@@ -564,8 +564,9 @@
       // punkty podsłuchu dla wskaźników (robocze/mikser-wskazniki.js)
       podsluch: () => { kontekst(); return { A, tlo: tor.busTlo, ep: tor.busEp, grupaTla, muz: [tor.komp, tor.pog], wyjscie: tor.limit,
         efekty: window.Dzwieki?.wyjscie?.() || null }; } };
-    { const s = document.createElement('script'); s.src = `${BAZA}robocze/mikser-wskazniki.js?${Date.now()}`; document.head.append(s); }
-    { const s = document.createElement('script'); s.src = `${BAZA}robocze/mikser-scena.js?${Date.now()}`; document.head.append(s); }
+    // narzędzia miksera (robocze/, tylko lokalnie); async = false: okna wczytują się przed resztą
+    for (const n of ['mikser-okna', 'mikser-wskazniki', 'mikser-scena']) { const s = document.createElement('script');
+      s.src = `${BAZA}robocze/${n}.js?${Date.now()}`; s.async = false; document.head.append(s); }
     naglowek('Grupy');
     wiersz('grupy', 'tla', 'Tła rozdziałów');
     wiersz('grupy', 'wstep', 'Whoosh wstępu');
