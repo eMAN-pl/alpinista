@@ -12,7 +12,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -195,6 +195,7 @@
     while (t < 2) { const h = .004; t += h; vy += 1500*h; x += vx*h; y += vy*h; if (Math.hypot(x + bok, y + 3) > L) return {t, v: Math.hypot(vx, vy)}; }
     return {t: .45, v: 500};
   }
+  const GLOS_ODPADASZ = .24;   // RMS ok. −23 dB: między dawną syntezą (−24,4) a pełnym .3 (−21,1)
   const tykCache = new WeakMap();
   function tykniecia(b) {                         // początki tyknięć w nagraniu: skok ponad próg po ciszy
     if (tykCache.has(b)) return tykCache.get(b);
@@ -414,7 +415,17 @@
         for (let k = 0; k < 4; k++) uderz(m, t + h.t + .03 + R()*.25, {f: 2000 + R()*3000, q: 2, dur: .006, vol: vol*.25}); });
       return (hity.length ? hity[hity.length - 1].t : 3) + 1.6;
     },
-    odpadasz(o, t, btn) {                          // ześlizg, lot, szarpnięcie liny, wybieranie
+    // Odpadasz (autor, 2026-12-07): nagranie heavy_rock.mp3 (2,1 s): seria uderzeń skały, najmocniejsze
+    // w 0,10–0,20 s, dalej 0,5 / 0,8 / 1,0 / 1,3 s i wygasanie. Gramy od 0,07 s, żeby pierwsze uderzenie
+    // padło od razu przy oderwaniu słowa. Plik ma szczyt 0 dBFS, więc głośność wyrównana do dawnej
+    // syntezy (pomiar w przeglądarce). Bez nagrania gra synteza „odpadasz~”.
+    odpadasz(o, t, btn) {
+      probka('odpadasz').then(b => { const s = A.createBufferSource(), g = gain(GLOS_ODPADASZ);
+        s.buffer = b; s.connect(g).connect(o); s.start(Math.max(t, A.currentTime + .005), .07); })
+        .catch(() => S['odpadasz~'](o, t, btn));
+      return 2.3;
+    },
+    'odpadasz~'(o, t, btn) {                       // ześlizg, lot, szarpnięcie liny, wybieranie
       const {t: tc} = linaChwyt(btn);
       uderz(o, t, {f: 1300, q: .8, dur: .12, vol: .35, szum: 'pink'});
       for (let i = 0; i < 5; i++) uderz(o, t + .03 + R()*.18, {f: 2500 + R()*2500, q: 2, dur: .008, vol: .15});
