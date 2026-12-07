@@ -1263,44 +1263,38 @@
     apply(M);
     if (active.size) raf = requestAnimationFrame(loop); else { clearAll(); raf = 0; }
   }
-  /* ---------- Klik: szkielet ładowania zamiast treści ----------
-     Kliknięcie zabiera tekst i zostawia migoczące prostokąty w miejscach słów — to, co
-     widać, zanim model skończy „generować”. Nic nie jest dopisywane do treści i nic nie
-     zmienia układu strony: bloki leżą absolutnie nad tekstem, a sam tekst tylko znika. */
-  let klikCount = 0, klikLast = 0, klikLevel = 0;
-  let klikRun = null;        // {warstwa, cele, timer}
+  /* ---------- Klik: model „myśli” (autor, 2026-12-07) ----------
+     Pod linijką z Klik wsuwa się blok jak ślad pracy agenta: „Myślę…” z połyskiem, potem kolejne
+     kroki, na końcu zwinięcie do jednej linijki z haczykiem. Blok stoi w tekście i go rozpycha
+     (bez warstw nad tekstem), po wygenerowaniu zostaje; nagłówek rozwija i zwija kroki.
+     Ponowny Klik w tym samym miejscu generuje od nowa. „Klik. Klik. Klik.” to jedna seria:
+     trzy identyczne bloki po kolei, rośnie tylko licznik kroków.
+     Teksty kroków dobierane po zdaniu, które stoi przy Klik (pierwszy pasujący wzorzec). */
+  const KLIK_SKRYPTY = [
+    [/Kolejna aplikacja/, { kroki: [['Przeanalizowano 214 aplikacji'], ['Znaleziono lukę na rynku'], ['Zaprojektowano unikalną propozycję wartości']],
+      koniec: 'Gotowe · podobieństwo do istniejących: 98%' }],
+    [/wtórny design/, { kroki: [['Zebrano inspiracje'], ['Wygenerowano 12 wariantów'], ['Wybrano ten najbardziej podobny do reszty']],
+      koniec: 'Gotowe · oryginalność: w normie' }],
+    [/Research bez pokrycia/, { kroki: [['Rozmowy z użytkownikami', 'pominięto'], ['Dane', 'wygenerowano'], ['Sformułowano wnioski']],
+      koniec: 'Gotowe · źródła: 0' }],
+    [/Generujemy ogłoszenie/, { kroki: [['Opisano stanowisko na podstawie 40 innych ogłoszeń'], ['Dodano „dynamiczny zespół”']],
+      koniec: 'Gotowe · opublikowano' }],
+    [/wygenerowane odpowiedzi/, { kroki: [['Przeczytano ogłoszenie', 'model'], ['Dopasowano doświadczenie do wymagań']],
+      koniec: 'Gotowe · dopasowanie: 100%' }],
+    [/Wygenerowane historie/, { kroki: [['Wymyślono porażkę, z której wiele się nauczyłem']], koniec: 'Gotowe' }],
+    [/Wygenerowane prace/, { kroki: [['Wygenerowano portfolio'], ['Dodano opis procesu', 'którego nie było']], koniec: 'Gotowe' }],
+    [/Również wygenerowane/, { kroki: [['Napisano podziękowanie'], ['Empatia', 'wygenerowana']], koniec: 'Gotowe · wysłano 300 razy' }],
+    [/test na człowieczeństwo/, { kroki: [['Test na człowieczeństwo', 'pominięto']], koniec: 'Gotowe' }],
+    [/ruchów palców/, { kroki: [['Zrozumienie problemu', 'przekazano modelowi']], koniec: 'Gotowe · myślałeś przez 0 s' }],
+  ];
+  const KLIK_SERIA = { kroki: [['Przeczytano poprzednią wersję'], ['Wygenerowano nową'], ['Nadpisano tę, która działała']],
+    koniec: n => `Gotowe · wykonano ${3*n} kroków` };
+  const KLIK_ZAPAS = { kroki: [['Wygenerowano odpowiedź']], koniec: 'Gotowe' };
+  // rytm: blok wchodzi, po 260 ms rozwija kroki, krok co KLIK_TEMPO, zwinięcie 250 ms po ostatnim
+  const KLIK_TEMPO = 320, KLIK_ROZWIN = 260;
+  const klikSpokoj = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Prostokąty pojedynczych słów — przez Range, więc łamanie wierszy liczy się samo
-  function wordRects(el, baza){
-    const out = [], spacer = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = spacer.nextNode())) {
-      const txt = node.nodeValue;
-      if (!txt.trim()) continue;
-      for (const m of txt.matchAll(/\S+/g)) {
-        const r = document.createRange();
-        r.setStart(node, m.index);
-        r.setEnd(node, m.index + m[0].length);
-        for (const box of r.getClientRects()) {
-          if (box.width < 1 || box.height < 1) continue;
-          out.push({x: box.left - baza.left, y: box.top - baza.top, w: box.width, h: box.height});
-        }
-      }
-    }
-    return out;
-  }
-
-  function clearKlik(){
-    if (!klikRun) return;
-    clearTimeout(klikRun.timer);
-    klikRun.warstwa.remove();
-    klikRun.cele.forEach(el => el.classList.remove('is-loading'));
-    klikRun = null;
-  }
-
-  // „Klik. Klik. Klik.” to jeden gest: sąsiednie Kliki rozdzielone samą kropką tworzą serię.
-  // Kliknięcie dowolnego z nich odpala całość — dźwięk (dzwieki-efektow.js) i zapalanie słów.
-  const KLIK_ODSTEP = 350;
+  // „Klik. Klik. Klik.”: sąsiednie Kliki rozdzielone samą kropką tworzą serię
   function seriaKlik(btn){
     const jestKlik = el => el && el.nodeType === 1 && el.dataset && el.dataset.fx === 'klik';
     const tylkoKropka = n => n && n.nodeType === 3 && /^\.\s*$/.test(n.nodeValue);
@@ -1312,69 +1306,64 @@
     while (tylkoKropka(el.nextSibling) && jestKlik(el.nextSibling.nextSibling)) { el = el.nextSibling.nextSibling; seria.push(el); }
     return seria;
   }
-  const klikZapal = [];
-  function zapalSerie(btn){
-    klikZapal.splice(0).forEach(clearTimeout);
-    const seria = seriaKlik(btn);
-    seria.forEach((el, i) => {
-      klikZapal.push(setTimeout(() => el.classList.add('klik-zapal'), i*KLIK_ODSTEP));
-      klikZapal.push(setTimeout(() => el.classList.remove('klik-zapal'), i*KLIK_ODSTEP + 520));
-    });
+  const klikMiejsce = btn => btn.closest('.line') || btn.closest('p');
+  function klikSkrypt(btn){
+    if (seriaKlik(btn).length > 1) return KLIK_SERIA;
+    const m = klikMiejsce(btn), tekst = (m ? m.textContent : '').replace(/\s+/g, ' ');
+    const hit = KLIK_SKRYPTY.find(([re]) => re.test(tekst));
+    return hit ? hit[1] : KLIK_ZAPAS;
+  }
+  // Plan czasu (ms od kliknięcia) — z niego korzysta też dźwięk (dzwieki-efektow.js): klik przy
+  // każdym bloku, ciche tyknięcie przy każdym kroku.
+  function klikPlan(btn){
+    const sk = klikSkrypt(btn), n = sk === KLIK_SERIA ? seriaKlik(btn).length : 1, T = klikSpokoj() ? 0 : KLIK_TEMPO;
+    const blok = KLIK_ROZWIN + (sk.kroki.length + 1)*(T || 300) + 250, krok = blok + 300;
+    const kliki = [], tyki = [];
+    for (let i = 0; i < n; i++) { kliki.push(i*krok); if (T) sk.kroki.forEach((_, j) => tyki.push(i*krok + KLIK_ROZWIN + (j + 1)*T)); }
+    return { sk, n, T, blok, krok, kliki, tyki };
   }
 
-  function klik(btn, ev){
-    zapalSerie(btn);
-    const teraz = performance.now();
-    klikLevel = teraz - klikLast < 2200 ? Math.min(5, klikLevel + 1) : 1;
-    klikLast = teraz;
-    clearKlik();                                   // nowe kliknięcie kończy poprzednie
-
-    const akapit = document.getElementById(btn.dataset.target) || btn.closest('p');
-    const sekcja = akapit.closest('section') || akapit.parentElement;
-    // od poziomu 3 szkielet zabiera cały rozdział, bez metryki i odliczania
-    // Od poziomu 3 szkielet zabiera cały rozdział — ale bloki stawiamy tylko dla akapitów,
-    // które widać (plus ekran zapasu). Rozdział potrafi mieć kilkaset słów na ekran i kilka
-    // tysięcy w całości; niewidocznych i tak nikt nie zobaczy, a każdy blok to animacja.
-    const widoczny = el => {
-      const r = el.getBoundingClientRect();
-      return r.bottom > -H * .5 && r.top < H * 1.5;
-    };
-    const cele = klikLevel >= 3
-      ? [...sekcja.querySelectorAll('p')].filter(el => !el.closest('.footnotes')
-          && !el.classList.contains('chapter-meta') && !el.classList.contains('chapter-end')
-          && widoczny(el))
-      : [akapit];
-
-    const baza = main.getBoundingClientRect();
-    const warstwa = document.createElement('div');
-    warstwa.className = 'skel-layer';
-    warstwa.setAttribute('aria-hidden', 'true');
-    main.append(warstwa);
-
-    for (const el of cele) {
-      for (const r of wordRects(el, baza)) {
-        const blok = document.createElement('span');
-        blok.className = 'skel';
-        blok.style.cssText = `left:${r.x.toFixed(1)}px;top:${(r.y + r.h*.28).toFixed(1)}px;`
-          + `width:${r.w.toFixed(1)}px;height:${(r.h*.5).toFixed(1)}px;`
-          + `animation-delay:${(-(r.x + r.y) % 900)}ms`;
-        warstwa.append(blok);
-      }
-      el.classList.add('is-loading');
-    }
-
-    // pierścień w miejscu kliknięcia
-    const pkt = btn.getBoundingClientRect();
-    const krag = document.createElement('span');
-    krag.className = 'ripple';
-    krag.style.left = ((ev && ev.clientX ? ev.clientX : pkt.left + pkt.width/2) - baza.left) + 'px';
-    krag.style.top = ((ev && ev.clientY ? ev.clientY : pkt.top + pkt.height/2) - baza.top) + 'px';
-    warstwa.append(krag);
-
-    klikCount++;
-    hud(`wygenerowano ${klikCount}`);
-    klikRun = {warstwa, cele, timer: 0};
-    klikRun.timer = setTimeout(clearKlik, 450 + 320*klikLevel);
+  const klikBloki = new Map();   // miejsce w tekście → {el, timery}
+  function klikWstaw(btn){
+    const m = klikMiejsce(btn); let b = klikBloki.get(m);
+    if (b) { b.timery.forEach(clearTimeout); b.el.remove(); }                 // ponowny Klik: od nowa
+    const el = document.createElement('span');                               // <span> z display:block — HTML akapitu zostaje poprawny
+    el.className = 'mysli-grupa';
+    if (m.classList.contains('line')) m.after(el); else m.append(el);
+    b = {el, timery: []}; klikBloki.set(m, b); return b;
+  }
+  function klikBlok(rodzic, sk, nr, T, timery){
+    const el = document.createElement('span');
+    el.className = 'mysli mysli-trwa'; el.setAttribute('role', 'status');
+    el.innerHTML = '<button class="glowa" type="button" aria-expanded="true"><span class="napis">Myślę…</span></button><span class="kroki"></span>';
+    rodzic.append(el);
+    const ul = el.querySelector('.kroki'), glowa = el.querySelector('.glowa');
+    for (const [t, dop] of sk.kroki) { const li = document.createElement('span'); li.className = 'krok'; li.textContent = t;
+      if (dop) { const d = document.createElement('span'); d.className = 'dop'; d.textContent = ' › ' + dop; li.append(d); }
+      ul.append(li); }
+    const wysokosc = () => { el.style.maxHeight = glowa.offsetHeight + (el.classList.contains('rozwinieta') ? ul.scrollHeight + 20 : 0) + 4 + 'px'; };
+    const rozwin = tak => { el.classList.toggle('rozwinieta', tak); glowa.setAttribute('aria-expanded', tak);
+      ul.style.maxHeight = tak ? ul.scrollHeight + 20 + 'px' : '0px'; wysokosc(); };
+    glowa.addEventListener('click', e => { e.stopPropagation(); if (!el.classList.contains('mysli-trwa')) rozwin(!el.classList.contains('rozwinieta')); });
+    const at = (ms, f) => timery.push(setTimeout(f, ms));
+    at(10, () => { el.classList.add('jest'); el.style.maxHeight = '40px'; });
+    at(T ? KLIK_ROZWIN : 0, () => { rozwin(true); if (!T) ul.querySelectorAll('.krok').forEach(li => li.classList.add('jest')); });
+    if (T) [...ul.children].forEach((li, i) => at(KLIK_ROZWIN + (i + 1)*T, () => li.classList.add('jest')));
+    at(KLIK_ROZWIN + (sk.kroki.length + 1)*(T || 300) + 250, () => {
+      el.classList.remove('mysli-trwa'); rozwin(false);
+      const k = typeof sk.koniec === 'function' ? sk.koniec(nr) : sk.koniec;
+      const napis = el.querySelector('.napis'); napis.textContent = k;
+      const m = k.match(/\d+%?(?: s| kroków| razy)?/);
+      if (m) { const i = k.indexOf(m[0]); napis.textContent = k.slice(0, i);
+        const s = document.createElement('span'); s.className = 'licznik'; s.textContent = m[0]; napis.append(s, k.slice(i + m[0].length)); }
+    });
+  }
+  function klik(btn){
+    const plan = klikPlan(btn), b = klikWstaw(btn), seria = plan.n > 1 ? seriaKlik(btn) : [btn];
+    plan.kliki.forEach((ms, i) => b.timery.push(setTimeout(() => {
+      const w = seria[i]; w.classList.add('klik-zapal'); b.timery.push(setTimeout(() => w.classList.remove('klik-zapal'), 520));
+      klikBlok(b.el, plan.sk, i + 1, plan.T, b.timery);
+    }, ms)));
   }
 
   /* ---------- Długo: rozmowa z dzieckiem ----------
@@ -1525,7 +1514,7 @@
   window.Efekty = {
     uruchom(btn, ev) {
       const name = btn.dataset.fx;
-      if (name === 'klik') { if (enabled) klik(btn, ev); return; }
+      if (name === 'klik') { if (enabled) klik(btn); return; }
       if (name === 'dlugo') { if (enabled || czatRun) czatDziecka(btn); return; }
       if (name === 'test') { if (enabled || testRun) testCzlowieka(btn); return; }
       if (name === 'enter') {
@@ -1538,7 +1527,7 @@
       start(name, btn);
     },
     enter(btn) { if (enabled) enter(btn); },
-    seriaKlik, KLIK_ODSTEP,
+    seriaKlik, klikPlan,
     wlacz(flag) {
       enabled = !!flag;
       if (!enabled) { [...active.keys()].forEach(stop); clearAll(); clearKlik(); stopEnter(); stopCzat(); stopTest(); stopOdp(); }

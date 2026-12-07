@@ -634,14 +634,17 @@
     },
     klik(o, t, btn) {
       // nagranie autora (click.mp3): wciśnięcie i puszczenie myszy, dźwięk zaczyna się 0,075 s od początku
-      // pliku, więc odtwarzanie rusza od 0,07 s. „Klik. Klik. Klik.” to jedna seria: trzy identyczne
-      // kliki w równym rytmie (efekty.js zapala w tym samym rytmie kolejne słowa) — automatyzm, bez zmian
-      const E = window.Efekty, n = E && E.seriaKlik && btn ? E.seriaKlik(btn).length : 1, krok = ((E && E.KLIK_ODSTEP) || 350)/1000;
+      // pliku, więc odtwarzanie rusza od 0,07 s. Czas z planu efektu (efekty.js, klikPlan): klik przy
+      // każdym bloku „myślenia” (seria „Klik. Klik. Klik.” = trzy identyczne), a przy każdym kroku
+      // to samo nagranie ciszej i wyżej, jak tyknięcie.
+      const E = window.Efekty, plan = E && E.klikPlan && btn ? E.klikPlan(btn) : {kliki: [0], tyki: [], blok: 1500, krok: 1800, n: 1};
       probka('klik').then(b => {
-        for (let i = 0; i < n; i++) { const s = A.createBufferSource(), g = gain(.8);
-          s.buffer = b; s.connect(g).connect(o); s.start(Math.max(t + i*krok, A.currentTime + .005), .07, .25); }
+        const graj = (ms, gl, sp) => { const s = A.createBufferSource(), g = gain(gl); s.buffer = b; s.playbackRate.value = sp;
+          s.connect(g).connect(o); s.start(Math.max(t + ms/1000, A.currentTime + .005), .07, .25); };
+        plan.kliki.forEach(ms => graj(ms, .8, 1));
+        plan.tyki.forEach(ms => graj(ms, .12, 1.7));
       }).catch(() => S['klik~'](o, t));
-      return (n - 1)*krok + .5;
+      return ((plan.n - 1)*plan.krok + plan.blok)/1000 + .3;
     },
     'klik~'(o, t) {                                // SYNTEZA (zapas): klik myszy i przytłumiony szum „myślenia”, bez pikania
       const teraz = performance.now(); klikLevel = teraz - klikLast < 2200 ? Math.min(5, klikLevel + 1) : 1; klikLast = teraz;
