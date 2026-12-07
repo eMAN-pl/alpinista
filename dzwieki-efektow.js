@@ -12,7 +12,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -563,7 +563,17 @@
       return 6.6;
     },
     // ---- refreny ----
-    cyk(o, t) {                                    // aparat z lampą: suchy, jasny, z bliska — bez pisku ładowania
+    // Cyk (autor, 2026-12-07): nagranie aparatu camera.mp3 (0,42 s). W pliku migawka zamyka się w 30–110 ms,
+    // potem cichy mechanizm i drugi trzask w 340 ms. Start o 0,19 s po kliknięciu: zamknięcie pada razem
+    // z czarnymi pasami w efekty.js (230–330 ms), drugi trzask przy otwieraniu (do 480 ms). Szczyt −7,3 dBFS,
+    // głośność .8. Bez nagrania gra dawny syntetyczny „cyk~”.
+    cyk(o, t) {
+      probka('camera').then(b => { const s = A.createBufferSource(), g = gain(.8);
+        s.buffer = b; s.connect(g).connect(o); s.start(Math.max(t + .19, A.currentTime + .005)); })
+        .catch(() => S['cyk~'](o, t));
+      return 1.2;
+    },
+    'cyk~'(o, t) {                                 // aparat z lampą: suchy, jasny, z bliska — bez pisku ładowania
       // lampa błyska najwyżej raz na 1,2 s — tak jak w efekcie; przy szybkim klikaniu zostaje sama migawka
       const teraz = performance.now(), flesz = teraz - cykFlesz > 1200; if (flesz) cykFlesz = teraz;
       // spust i lustro: ostre „klik” z twardym atakiem
@@ -819,7 +829,7 @@
     // strona (dzwiek.js): dźwięki efektów idą za przełącznikiem „Dźwięki”
     wlacz(on) {
       wlaczony = !!on;
-      if (wlaczony) { if (!A) przygotuj(wspolny()); if (A.state === 'suspended') A.resume(); probka('grzmot').catch(() => {}); probka('glitch').catch(() => {}); }
+      if (wlaczony) { if (!A) przygotuj(wspolny()); if (A.state === 'suspended') A.resume(); probka('grzmot').catch(() => {}); probka('glitch').catch(() => {}); probka('camera').catch(() => {}); }
       else if (A) { graj.forEach(s => s.stop(A.currentTime, .3)); graj.clear(); }
     },
     async zmierz(nazwy = Object.keys(S)) {
