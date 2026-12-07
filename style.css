@@ -1012,6 +1012,18 @@ article a:hover {
 
 /* 2,6 s (autor, 2026-12-07): obraz trwa tyle co nagranie glitch2. Najmocniej szarpie przez pierwsze
    ~0,8 s, jak najgłośniejsza część dźwięku, a uspokaja się (85%) ok. 2,2 s, gdy dźwięk się urywa. */
+/* Sernik (Marmolada, 2026-12-07): akapit szarpie się przy podmianie na halucynację i przy powrocie */
+.sernik-glitch { animation: sernik-szarp 0.6s steps(6, end); }
+@keyframes sernik-szarp {
+  0%   { transform: translate(-3px, 1px) skewX(6deg); text-shadow: -3px 0 rgba(255,0,0,.7), 3px 0 rgba(0,255,255,.7); }
+  33%  { transform: translate(4px, -1px) skewX(-8deg); text-shadow: 3px 0 rgba(255,0,0,.7), -3px 0 rgba(0,255,255,.7); }
+  66%  { transform: translate(-2px, 0) skewX(3deg); clip-path: inset(10% 0 30% 0); }
+  100% { transform: none; text-shadow: none; clip-path: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sernik-glitch { animation: none; } }
+/* przepis jest krótszy od akapitu: akapit trzyma wysokość (strona nie skacze), a tekst stoi na dole, tuż nad WTF */
+.sernik-przepis { display: flex; flex-direction: column; justify-content: flex-end; }
+
 .fx-wtf.is-glitching {
   animation: glitch-word 2.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }

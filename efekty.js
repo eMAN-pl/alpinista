@@ -458,6 +458,33 @@
         bottle(c, x, y, rot, sc, e);
       }},
 
+    /* Sernik (Marmolada, autor 2026-12-07): pięć „WTF” pod rząd zastąpiło jedno, w osobnym wierszu pod
+       akapitem o halucynacjach. Kliknięcie: słowo się szarpie (to samo co WTF na Orlej Perci), cały
+       akapit wyżej łapie glitch i na kilka sekund staje się pewną siebie halucynacją — przepisem na
+       sernik sklejonym z tego samego akapitu (tekst autora). Potem drugi glitch i oryginał wraca.
+       Akapit trzyma swoją wysokość, więc strona nie skacze. Drugie kliknięcie wraca od razu. */
+    sernik: { dur: 10800,
+      tekst: 'Sernik dyniowy według ustaleń ze spotkania. Składniki: 1 kg dyni z poprzedniego sprintu, 3 jajka (wycena: 2 punkty), 200 g backlogu, makieta do zakodowania, szczypta kodu z agenta i pół szklanki akceptacji. Dynię piecz do pierwszego code review. Jeśli opadnie, utwórz ticket i przypisz go do osoby odpowiedzialnej za temperaturę. Masę wymieszaj z transkrypcją spotkania, na którym nie zapadły żadne ustalenia. Przełóż do formy w kształcie roadmapy i oznacz jako MVP. Piecz, aż testy potwierdzą zgodność z makietą referencyjną. Gotowy sernik przekaż do akceptacji osobie, której nie ma w firmie. Smacznego. Transkrypcja została rozesłana do całego zespołu.',
+      init(s){
+        let p = s.btn.closest('p')?.previousElementSibling; while (p && p.tagName !== 'P') p = p.previousElementSibling;
+        s.cel = p; if (!p) { s.done = true; return; }
+        s.html = p.innerHTML; s.minH = p.style.minHeight;
+        p.style.minHeight = p.getBoundingClientRect().height + 'px';
+        const szarp = el => { el.classList.remove('sernik-glitch'); void el.offsetWidth; el.classList.add('sernik-glitch'); };
+        s.szarp = szarp;
+        s.btn.classList.remove('is-glitching'); void s.btn.offsetWidth; s.btn.classList.add('is-glitching');
+        szarp(p);
+      },
+      stop(s){ if (!s.cel) return; s.cel.innerHTML = s.html; s.cel.style.minHeight = s.minH; s.cel.classList.remove('sernik-glitch', 'sernik-przepis');
+        s.btn.classList.remove('is-glitching'); },
+      draw(c, s, p, t){
+        const ms = t - s.start;
+        if (!s.cel) return;
+        if (!s.podmiana && ms > 420) { s.podmiana = true; s.cel.textContent = this.tekst; s.cel.classList.add('sernik-przepis'); }
+        if (!s.powrot && ms > 9900) { s.powrot = true; s.szarp(s.cel); }
+        if (!s.wrocil && ms > 10320) { s.wrocil = true; s.cel.innerHTML = s.html; s.cel.classList.remove('sernik-przepis'); }
+      }},
+
     wtf: { dur: 1600, level: 0,
       lines: ['Badania pokazały, że użytkownicy preferują o 37% więcej przycisków.',
         'Zgodnie z heurystyką Nielsena nr 14 ten ekran jest w pełni dostępny.',

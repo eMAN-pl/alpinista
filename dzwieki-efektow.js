@@ -199,7 +199,7 @@
   // Nagrania (autor, 2026-12-07: „brzmi metalicznie / jak przez ścianę”) idą bez pogłosu przeglądarki.
   // Pogłos 3,4 s był robiony pod syntezę; nagrania mają własną przestrzeń i druga warstwa je mętniła.
   // Kompresor zostaje (przy skale ściska najwyżej 1 dB). Syntetyczne zapasy („nazwa~”) mają pogłos jak dawniej.
-  const NAGRANIA = new Set(['cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk']);
+  const NAGRANIA = new Set(['cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
   // Przegląd pogłosu efektów syntetycznych (autor, 2026-12-07). Tylko lokalnie, do porównania w mikserze:
   // „propozycja” = krótszy pogłos (1,6 s zamiast 3,4) i osobna ilość dla każdego efektu:
   //   0   — ciało i ekran, z bliska: oddech, serce, mysz, klawiatura, celownik, dmuchnięcie
@@ -688,6 +688,14 @@
       probka('glitch').then(b => { const s = A.createBufferSource(), g = gain(.63*.85);
         s.buffer = b; s.playbackRate.value = .9 + R()*.1; s.connect(g).connect(o); s.start(Math.max(t, A.currentTime + .005)); })
         .catch(() => S['wtf-stary~'](o, t));
+      return 2.4;
+    },
+    // Sernik (Marmolada, 2026-12-07): glitch2 przy podmianie akapitu na halucynację i ciszej przy
+    // powrocie (efekty.js: powrót w 9,9 s). Czas dla silnika krótki, żeby tło nie stało przyciszone 10 s.
+    sernik(o, t) {
+      probka('glitch').then(b => { [[t, .63*.85, 1], [t + 9.9, .63*.55, 1.08]].forEach(([tt, gl, sp]) => {
+        const s = A.createBufferSource(), g = gain(gl); s.buffer = b; s.playbackRate.value = sp;
+        s.connect(g).connect(o); s.start(Math.max(tt, A.currentTime + .005)); }); }).catch(() => S['wtf-stary~'](o, t));
       return 2.4;
     },
     enter(o, t, btn) {                             // pisanie pytania i wysłanie; dymki łapie obserwator

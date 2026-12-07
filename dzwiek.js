@@ -661,7 +661,7 @@
       swietliki: 'Gran Paradiso — świetliki', szczelina: 'Gran Paradiso — szczelina', burza: 'Gran Paradiso — burza', enter: 'Gran Paradiso — enter',
       most: 'Skalka — most', wiatr: 'Grossglockner — wiatr', lawinki: 'Grossglockner — lawinki', brocken: 'Grossglockner — widmo Brockenu',
       dwa: 'Mont Blanc — dwa świetliki', choinka: 'Mont Blanc — choinka', oczami: 'Mont Blanc — jego oczami', kamienie: 'Mont Blanc — kamienie',
-      bidon: 'Mont Blanc — bidon', cyk: 'refren — cyk', klik: 'refren — klik', wtf: 'refren — WTF', 'wtf-stary': 'refren — WTF (Orla Perć)',
+      bidon: 'Mont Blanc — bidon', sernik: 'Marmolada — WTF (sernik)', cyk: 'refren — cyk', klik: 'refren — klik', wtf: 'refren — WTF', 'wtf-stary': 'refren — WTF (Orla Perć)',
     };
     window.__dzwiekScena.OPIS = OPIS;
     const ROZDZ_EFEKTU = { 'Wstęp': 'wstep', Pilsko: 'pilsko', Dolina: 'dolina-pieciu-stawow', Mnich: 'mnich', Marmolada: 'marmolada', Everest: 'everest',
