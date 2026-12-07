@@ -1010,8 +1010,10 @@ article a:hover {
   display: inline-block;   /* przesunięcie i skos działają tylko na elemencie blokowym */
 }
 
+/* 2,6 s (autor, 2026-12-07): obraz trwa tyle co nagranie glitch2. Najmocniej szarpie przez pierwsze
+   ~0,8 s, jak najgłośniejsza część dźwięku, a uspokaja się (85%) ok. 2,2 s, gdy dźwięk się urywa. */
 .fx-wtf.is-glitching {
-  animation: glitch-word 1.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  animation: glitch-word 2.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .fx-wtf.is-glitching::before,
@@ -1029,14 +1031,14 @@ article a:hover {
   left: 2px;
   text-shadow: -3px 0 red;
   clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
-  animation: glitch-top 1.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  animation: glitch-top 2.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .fx-wtf.is-glitching::after {
   left: -2px;
   text-shadow: -3px 0 cyan;
   clip-path: polygon(0 45%, 100% 45%, 100% 100%, 0 100%);
-  animation: glitch-bottom 1.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  animation: glitch-bottom 2.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 @keyframes glitch-word {

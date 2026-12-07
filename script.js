@@ -462,7 +462,7 @@
   // to ludzkie zdziwienie, a nie błąd maszyny.
   // Szarpnięcie i rozsypanie najwyżej raz na 1,5 s — poniżej progu trzech błysków na sekundę.
 
-  const FLASH_GAP = 1500;
+  const FLASH_GAP = 2600;                  // tyle co animacja i dźwięk WTF (glitch2): kolejne kliknięcie nie przerywa go w połowie
   let lastFlash = -Infinity;
 
   function flashAllowed() {
