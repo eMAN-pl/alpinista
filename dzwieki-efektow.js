@@ -13,7 +13,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3', puf: 'puf.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -199,7 +199,7 @@
   // Nagrania (autor, 2026-12-07: „brzmi metalicznie / jak przez ścianę”) idą bez pogłosu przeglądarki.
   // Pogłos 3,4 s był robiony pod syntezę; nagrania mają własną przestrzeń i druga warstwa je mętniła.
   // Kompresor zostaje (przy skale ściska najwyżej 1 dB). Syntetyczne zapasy („nazwa~”) mają pogłos jak dawniej.
-  const NAGRANIA = new Set(['klik', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
+  const NAGRANIA = new Set(['klik', 'puf', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
   // Przegląd pogłosu efektów syntetycznych (autor, 2026-12-07). Tylko lokalnie, do porównania w mikserze:
   // „propozycja” = krótszy pogłos (1,6 s zamiast 3,4) i osobna ilość dla każdego efektu:
   //   0   — ciało i ekran, z bliska: oddech, serce, mysz, klawiatura, celownik, dmuchnięcie
@@ -513,7 +513,19 @@
       }).catch(() => grzmot(o, tg, blisko ? {moc: 1.15, dal: .45, opozn: .02} : {moc: .75, dal: .9, opozn: .02}));
       return .62 + ile*KROK + 5;
     },
-    puf(o, t) {                                    // dmuchnięcie, litery jak piasek od lewej do prawej, powrót
+    puf(o, t) {
+      // nagranie autora (puf.mp3, 2,1 s): narasta od 0,3 s, szczyt w 0,85 s, wybrzmiewa do 2 s. Gra od
+      // kliknięcia, więc szczyt wypada w środku rozsypywania liter (efekty.js: 150–1250 ms). Powrót tekstu
+      // (od 2,9 s) zostaje syntetyczny, cichy: wiatr, który składa litery, i lekki ton.
+      probka('puf').then(b => { const s = A.createBufferSource(), g = gain(.8);
+        s.buffer = b; s.connect(g).connect(o); s.start(Math.max(t, A.currentTime + .005)); })
+        .catch(() => S['puf~'](o, t));
+      const w = src('pink', t + 2.9, .6), bp = filt('bandpass', 400, 1), g = gain(0); w.connect(bp).connect(g).connect(o);
+      krzywa(bp.frequency, t + 2.9, .55, u => 400 + 3000*u*u); krzywa(g.gain, t + 2.9, .55, u => .25*u*u*(u > .92 ? (1 - u)/.08 : 1));
+      ping(o, t + 3.45, 1760, {mn: [1, 2, 3], dur: .5, vol: .04});
+      return 4.7;
+    },
+    'puf~'(o, t) {                                 // SYNTEZA (zapas): dmuchnięcie, litery jak piasek od lewej do prawej, powrót
       const d = 3.9;
       oddech(o, t + .02, {wdech: .02, wydech: .3, vol: .3, f: 700});
       for (let i = 0; i < 260; i++) { const u = .15 + Math.pow(R(), 1)*1.1;
@@ -795,7 +807,7 @@
   // ---------- przełącznik, głośność, podpięcie pod silnik ----------
   let glosnosc = .8;
   // wyrównanie poziomów po pomiarze (Dzwieki.zmierz): ciche szkice podciągnięte do reszty
-  const POZIOM = {szron: 1.8, puf: 2, kadr: 1.6, oszus: 1.8, 'dwa~': 1.4, swietliki: .6, dwa: 3.2, choinka: .5, brocken: 2.2, 'klik~': 1.5, wtf: .56, 'wtf-stary': .56, 'most-stary': 1.5, oczami: 1.3};
+  const POZIOM = {szron: 1.8, 'puf~': 2, kadr: 1.6, oszus: 1.8, 'dwa~': 1.4, swietliki: .6, dwa: 3.2, choinka: .5, brocken: 2.2, 'klik~': 1.5, wtf: .56, 'wtf-stary': .56, 'most-stary': 1.5, oczami: 1.3};
   const graj = new Map();                          // nazwa → szyna grającego dźwięku
   function zagraj(name, btn) {
     if (!wlaczony || !A || !S[name]) return;
