@@ -506,7 +506,7 @@
       // Tykanie (autor, 2026-12-07; dragon-studio, Pixabay): 8 tyknięć co sekundę. Każda cyfra w efekty.js
       // pojawia się co KROK i dostaje swoje tyknięcie — wycinek nagrania od wykrytego początku tyknięcia,
       // więc opóźnienie dekodera MP3 niczego nie przesuwa. Dziewiąta cyfra bierze znowu pierwsze tyknięcie.
-      const KROK = 1, ile = blyskIle(btn), tg = t + .62 + ile*KROK, blisko = ile === 6;
+      const KROK = .5, ile = blyskIle(btn), tg = t + .62 + ile*KROK, blisko = ile === 6;
       const glosTyk = .42*(MIX.efekty?.['blysk-tyk'] ?? 1);
       probka('tykanie').then(b => {
         const on = tykniecia(b);

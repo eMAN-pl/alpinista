@@ -655,9 +655,9 @@ hr + h3 {
 
 /* Pierwszy rozdział (Pilsko) stoi tuż pod przyciskami „Idę dalej / Zawracam”: diorama
    odciągała wzrok od wyboru. Większy odstęp — 40 px na telefonie, 64 px na komputerze
-   (autor, 2026-12-06). */
+   (autor, 2026-12-06); 2026-12-07: jeszcze więcej — 64 px / 104 px. */
 .intro + .chapter {
-  margin-top: calc(var(--sp-chapter) / 2 + clamp(40px, 5vw, 64px));
+  margin-top: calc(var(--sp-chapter) / 2 + clamp(64px, 8vw, 104px));
 }
 
 /* Granica rozdziału: kreska na szerokość kolumny, z równym powietrzem po obu stronach.

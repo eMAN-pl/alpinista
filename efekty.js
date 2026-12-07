@@ -681,7 +681,8 @@
         s.ile = n && /sześciu/.test(n.textContent) ? 6 : 9;
         // Tempo liczenia = tykanie zegara (autor, 2026-12-07): cyfra co sekundę, każda razem z tyknięciem
         // (dzwieki-efektow.js, ten sam KROK). Grzmot przychodzi w miejscu kolejnego tyknięcia.
-        s.krok = 1000;
+        // 2026-12-07 wieczór: sekunda na cyfrę to było 11 s czekania na grzmot — za długo (autor). Pół sekundy.
+        s.krok = 500;
         s.dur = 620 + s.ile*s.krok + 1500;
         // Liczenie idzie pionowo pod linijką, cyfra pod cyfrą, i zostaje na stronie (autor, 16.11):
         // wstęp może się wydłużyć, a tekst nie skacze drugi raz, gdy liczba by znikała.
