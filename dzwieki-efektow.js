@@ -812,13 +812,14 @@
 
   // ---------- mikser: poziom każdego dźwięku z robocze/mikser.html (localStorage) ----------
   let MIX = {};
-  const wczytajMix = () => { try { MIX = JSON.parse(localStorage.getItem('alpinista:mikser-3') || '{}'); } catch { MIX = {}; } };
+  const wczytajMix = () => { try { MIX = JSON.parse(localStorage.getItem('alpinista:mikser-4') || '{}'); } catch { MIX = {}; } };
   wczytajMix();
-  addEventListener('storage', e => { if (e.key === 'alpinista:mikser-3') wczytajMix(); });   // zmiana w drugiej karcie
-  // ustawienia autora z miksera (2026-12-07, wstęp–Mnich): wszystkie efekty ×0,4, moje dłonie ×1,5,
-  // odpadasz ×1,55, zrób ruch ×1,2; Everest: tlen ×1,2. Suwaki miksera działają na wierzch (klucz alpinista:mikser-3).
-  const DOMYSLNE = { grupa: .4, efekty: { drzenie: 1.5, odpadasz: 1.55, ruch: 1.2, tlen: 1.2 } };
-  const poziom = n => (DOMYSLNE.efekty[n] ?? 1)*(MIX.efekty?.[n] ?? 1)*DOMYSLNE.grupa*(MIX.grupy?.efekty ?? 1);
+  addEventListener('storage', e => { if (e.key === 'alpinista:mikser-4') wczytajMix(); });   // zmiana w drugiej karcie
+  // ustawienia autora z miksera (wszystkie efekty ×0,4, moje dłonie ×1,5, odpadasz ×1,55, zrób ruch ×1,2,
+  // tlen ×1,2) leżą w dzwiek.js (DOMYSLNE_EFEKTOW) — tu kopia tylko dla strony testowej bez dzwiek.js.
+  // Mikser zapisuje wartości, nie mnożniki: wpis zastępuje domyślną (klucz alpinista:mikser-4).
+  const DOMYSLNE = (window.Dzwiek && window.Dzwiek.DOMYSLNE_EFEKTOW) || { grupa: .4, efekty: { drzenie: 1.5, odpadasz: 1.55, ruch: 1.2, tlen: 1.2 } };
+  const poziom = n => (MIX.efekty?.[n] ?? DOMYSLNE.efekty[n] ?? 1)*(MIX.grupy?.efekty ?? DOMYSLNE.grupa);
 
   // ---------- przełącznik, głośność, podpięcie pod silnik ----------
   let glosnosc = .8;

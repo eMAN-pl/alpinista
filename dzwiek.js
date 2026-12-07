@@ -140,12 +140,34 @@
 
   // -2 (2026-12-07): ustawienia autora są już w POZIOMY i w dzwieki-efektow.js, więc mikser zaczyna od 1,00
   // na nowym kluczu — stary zapis zostałby przemnożony drugi raz
-  const KLUCZ = 'alpinista:mikser-3';
+  // Suwaki miksera trzymają WARTOŚCI (nie mnożniki na wierzchu kodu): suwak pokazuje to, co gra,
+  // a po wpisaniu wartości do kodu nic się nie liczy podwójnie — klucza nie trzeba już podbijać
+  // (autor, 2026-12-07: reset do 1,00 był mylący). Brak wpisu = wartość domyślna z kodu.
+  // Domyślne efektów też tutaj (jedno źródło); dzwieki-efektow.js czyta je z window.Dzwiek.
+  const DOMYSLNE_EFEKTOW = { grupa: .4, efekty: { drzenie: 1.5, odpadasz: 1.55, ruch: 1.2, tlen: 1.2 } };
+  const domyslna = (grupa, k) => grupa === 'efekty' ? DOMYSLNE_EFEKTOW.efekty[k] ?? 1
+    : grupa === 'grupy' && k === 'efekty' ? DOMYSLNE_EFEKTOW.grupa : POZIOMY[grupa]?.[k] ?? 1;
+  const KLUCZ = 'alpinista:mikser-4';
   let MIX = {};
-  const wczytajMix = () => { try { MIX = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); } catch { MIX = {}; }
+  // Jednorazowo: stare zapisy były mnożnikami. mikser-2 liczył się od kodu sprzed wpisania maski
+  // i tlenu (wtedy obie miały 1), mikser-3 — od obecnego. Zamiana na wartości, mikser-3 wygrywa.
+  function przeniesStare() {
+    const czytaj = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+    const m2 = czytaj('alpinista:mikser-2'), m3 = czytaj('alpinista:mikser-3'); if (!m2 && !m3) return null;
+    const wynik = {}, przed = { tla: { 'epizody/maska': 1 }, efekty: { tlen: 1 } };
+    const dodaj = (m, stare) => { for (const [g, w] of Object.entries(m || {})) for (const [k, v] of Object.entries(w || {})) {
+      if (typeof v !== 'number') continue;
+      const d = stare && przed[g]?.[k] !== undefined ? przed[g][k] : domyslna(g, k);
+      (wynik[g] = wynik[g] || {})[k] = +(d*v).toFixed(3); } };
+    dodaj(m2, true); dodaj(m3, false);
+    for (const [g, w] of Object.entries(wynik)) for (const k of Object.keys(w)) if (Math.abs(w[k] - domyslna(g, k)) < 1e-6) delete w[k];
+    try { localStorage.setItem(KLUCZ, JSON.stringify(wynik)); } catch {}
+    return wynik;
+  }
+  const wczytajMix = () => { try { const z = localStorage.getItem(KLUCZ); MIX = z ? JSON.parse(z) : przeniesStare() || {}; } catch { MIX = {}; }
     for (const k of ['grupy', 'tla', 'wstep', 'efekty', 'muzyka']) MIX[k] = MIX[k] || {}; };
   wczytajMix();
-  const mn = (grupa, k) => (POZIOMY[grupa]?.[k] ?? 1)*(MIX[grupa]?.[k] ?? 1);
+  const mn = (grupa, k) => MIX[grupa]?.[k] ?? POZIOMY[grupa]?.[k] ?? 1;
   const poziomTla = n => GLOS_TLA*mn('tla', n)*mn('grupy', 'tla')*kal('tlo', n);
   const poziomWhoosh = () => GLOS_WHOOSH*mn('wstep', 'whoosh')*mn('grupy', 'wstep');
 
@@ -529,6 +551,7 @@
 
   // ---------- API dla script.js ----------
   window.Dzwiek = {
+    DOMYSLNE_EFEKTOW,
     // podgląd stanu do sprawdzania w konsoli: co gra i co jest w pamięci
     stan: () => ({teraz, solo, muzyka: muzTeraz, muzSolo, cisza: wCiszy, korekta: KOREKTA, strefyCiszy: STREFY_CISZY.length, kontekst: A?.state, wPamieci: [...bufory.keys()],
       graja: Object.values(sciezki).filter(t => t.zrodlo).map(t => `${t.n} ${t.g.gain.value.toFixed(2)}`)}),
@@ -579,8 +602,8 @@
       .mikser .mk-g h3 { margin-top: 6px; }
       .mikser textarea { width: 100%; height: 90px; margin-top: 6px; font: inherit; background: none; color: var(--text); border: 1px solid var(--rule); }
     </style>
-    <div class="mk-gora"><b>Mikser</b><button data-a="korekta" aria-pressed="${KOREKTA}">korekta: ${KOREKTA ? 'wł.' : 'wył.'}</button><button data-a="poglos" aria-pressed="${POGLOS_PROP}">pogłos: ${POGLOS_PROP ? 'propozycja' : 'obecny'}</button><button data-a="kopiuj">kopiuj</button><button data-a="zeruj">na 1,00</button><button data-a="zwin">zwiń</button></div>
-    <div class="mk-tresc"><p style="margin:6px 0 0;color:var(--text-quiet)">Suwak to mnożnik: 1,00 = obecny poziom. „Słuchaj” gra tło bez względu na rozdział, „graj” — dźwięk efektu bez obrazu.</p>
+    <div class="mk-gora"><b>Mikser</b><button data-a="korekta" aria-pressed="${KOREKTA}">korekta: ${KOREKTA ? 'wł.' : 'wył.'}</button><button data-a="poglos" aria-pressed="${POGLOS_PROP}">pogłos: ${POGLOS_PROP ? 'propozycja' : 'obecny'}</button><button data-a="kopiuj">kopiuj</button><button data-a="zeruj">domyślne</button><button data-a="zwin">zwiń</button></div>
+    <div class="mk-tresc"><p style="margin:6px 0 0;color:var(--text-quiet)">Suwak pokazuje obecny poziom (1,00 = kalibracja). Podświetlone = zmienione względem kodu. „Słuchaj” gra tło bez względu na rozdział, „graj” — dźwięk efektu bez obrazu.</p>
     <div class="mk-lista"></div><textarea hidden readonly></textarea></div>`;
     document.body.append(panel);
     const lista = panel.querySelector('.mk-lista');
@@ -592,9 +615,12 @@
       w.firstChild.textContent = nazwa;
       const suw = w.querySelector('input'), out = w.querySelector('output');
       suw.setAttribute('aria-label', 'Głośność: ' + nazwa);
-      const pokaz = () => { const v = MIX[grupa][k] ?? 1; suw.value = v; out.textContent = '×' + v.toFixed(2); out.classList.toggle('mk-z', v !== 1); };
+      const pokaz = () => { const d = domyslna(grupa, k), v = MIX[grupa][k] ?? d; suw.value = v; out.textContent = '×' + v.toFixed(2);
+        out.classList.toggle('mk-z', Math.abs(v - d) > 1e-6); out.title = 'w kodzie: ×' + d.toFixed(2); };
       // ten sam klucz bywa w kilku rozdziałach (wspólne tło, epizod) — po ruchu odświeżają się wszystkie kopie
-      suw.addEventListener('input', () => { MIX[grupa][k] = +suw.value; wiersze.forEach(f => f()); zapisz(); });
+      suw.addEventListener('input', () => { const v = +suw.value;
+        if (Math.abs(v - domyslna(grupa, k)) < 1e-6) delete MIX[grupa][k]; else MIX[grupa][k] = v;
+        wiersze.forEach(f => f()); zapisz(); });
       let b = null;
       if (akcja) { b = document.createElement('button'); b.type = 'button'; b.textContent = akcja[0]; b.addEventListener('click', () => akcja[1](b)); w.querySelector('.mk-p').append(b); }
       pokaz(); wiersze.push(pokaz); (cel || lista).append(w); return b;
