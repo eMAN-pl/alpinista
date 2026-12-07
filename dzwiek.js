@@ -28,7 +28,11 @@
     marmolada: 'Marmolada — łagodny wiatr', everest: 'Everest i Grossglockner — wiatr', 'babia-gora': 'Babia Góra — wichura', rysy: 'Rysy — łagodny deszcz', 'gran-paradiso': 'Gran Paradiso — śnieżyca', skalka: 'Skalka — las, wiatr, ptaki', 'mont-blanc': 'Mont Blanc — wiatr',
   };
   // Poziomy domyślne (mnożniki). Tu wpisujemy wynik z miksera autora.
-  const POZIOMY = { grupy: { tla: 1, wstep: 1, muzyka: 1 }, tla: { pilsko: .81, tatry: .9, 'gran-paradiso': 1.1, 'kroki-snieg': .8 }, wstep: { whoosh: 1 }, muzyka: { pilsko: .95 } };
+  // 2026-12-07: wpisane pierwsze ustawienia autora z miksera (wstęp–Mnich): tła ×1,3, whoosh ×1,1, muzyka ×0,5,
+  // kroki-snieg ×1,05 (z .8), serce ×1,2, karabinek ×1,1, sprzęt ×1,15, Sommerso ×0,9. Efekty: dzwieki-efektow.js.
+  const POZIOMY = { grupy: { tla: 1.3, wstep: 1.1, muzyka: .5 },
+    tla: { pilsko: .81, tatry: .9, 'gran-paradiso': 1.1, 'kroki-snieg': .84, 'epizody/serce': 1.2, 'epizody/karabinek': 1.1, 'epizody/sprzet': 1.15 },
+    wstep: { whoosh: 1 }, muzyka: { pilsko: .95, wybor: .9 } };
   const GLOS_TLA = .8, GLOS_WHOOSH = .45, GLOS_MUZYKI = .3;    // muzyka to delikatne tło pod resztą dźwięków (autor, 2026-11-16)
   // Muzyka rozdziału (autor, 2026-11-16): cały utwór w pętli, dopóki czytelnik jest w swoim
   // rozdziale; po wyjściu gaśnie, po powrocie gra dalej od miejsca, w którym skończył. Utwory
@@ -134,7 +138,9 @@
   const kal = (grupa, n) => { if (!KOREKTA || LUFS[grupa]?.[n] == null) return 1;
     const db = Math.max(-6, Math.min(6, (CEL[n] ?? CEL[grupa]) - LUFS[grupa][n])); return Math.pow(10, db/20); };
 
-  const KLUCZ = 'alpinista:mikser';
+  // -2 (2026-12-07): ustawienia autora są już w POZIOMY i w dzwieki-efektow.js, więc mikser zaczyna od 1,00
+  // na nowym kluczu — stary zapis zostałby przemnożony drugi raz
+  const KLUCZ = 'alpinista:mikser-2';
   let MIX = {};
   const wczytajMix = () => { try { MIX = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); } catch { MIX = {}; }
     for (const k of ['grupy', 'tla', 'wstep', 'efekty', 'muzyka']) MIX[k] = MIX[k] || {}; };
