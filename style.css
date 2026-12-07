@@ -1004,9 +1004,13 @@ article a:hover {
   color: var(--accent);
 }
 
-/* „Enter. Masz absolutną rację.” (Gran Paradiso): odpowiedzi nie widać, dopóki czytelnik nie
-   naciśnie Enter (autor, 2026-12-07). Miejsce zostaje (visibility), więc nic nie skacze.
-   Z wyłączonymi efektami Enter nic nie robi — wtedy zdanie stoi normalnie. */
+/* „Enter. Masz absolutną rację.” (Gran Paradiso): odpowiedź stoi w osobnej linijce, jak odpowiedź
+   w czacie — generowana w środku wiersza przeskakiwała przy łamaniu (autor, 2026-12-07).
+   Nie widać jej, dopóki czytelnik nie naciśnie Enter; linijka jest zarezerwowana (visibility),
+   więc nic nie skacze. Z wyłączonymi efektami Enter nic nie robi — wtedy zdanie stoi normalnie. */
+.ref[data-fx="enter"] ~ em {
+  display: block;
+}
 html.js:not(.bez-efektow) .ref[data-fx="enter"] ~ em:not(.odkryte) {
   visibility: hidden;
 }
