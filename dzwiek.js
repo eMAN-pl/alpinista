@@ -531,7 +531,11 @@
   // przytłumiają (filtr „uszy”), a zostaje sam efekt. Czasy w sekundach od startu efektu.
   //   tlen (Everest): tunel w efekty.js zamyka się przez 2 s (38% z 5,2 s), otwiera od 3,64 s do 5,2 s;
   //   słuch wraca trochę wolniej niż obraz, jak oddech, który się uspokaja (autor, 2026-12-07).
-  const ZABIERA_SWIAT = { tlen: { atak: 2, dol: .12, hz: 550, trzymaj: 3.64, powrot: 2.2 } };
+  //   most (Skalka, mara nocna — autor, 2026-12-07): świat się tłumi i zwalnia jak we śnie (tempo ×0,8,
+  //   niżej o ok. 4 półtony), noc zapada przez 1,4 s; przy nagłym przebudzeniu (5,65 s, wdech) wraca
+  //   od razu, w 0,35 s — jak obraz, który też schodzi szybko.
+  const ZABIERA_SWIAT = { tlen: { atak: 2, dol: .12, hz: 550, trzymaj: 3.64, powrot: 2.2 },
+    most: { atak: 1.4, dol: .45, hz: 700, trzymaj: 5.65, powrot: .35, tempo: .8 } };
   function zabierzSwiat(p) {
     const now = A.currentTime, wroc = now + p.trzymaj, koniec = wroc + p.powrot;
     const linia = (g, dol, gora) => { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
@@ -540,6 +544,15 @@
     linia(grupaMuzyki.gain, p.dol, 1);
     const hz = tor.uszy.frequency; hz.cancelScheduledValues(now); hz.setValueAtTime(hz.value, now);
     hz.exponentialRampToValueAtTime(p.hz, now + p.atak); hz.setValueAtTime(p.hz, wroc); hz.exponentialRampToValueAtTime(20000, koniec);
+    if (p.tempo) {
+      // zwolnienie tła i muzyki (playbackRate); o tyle, ile odtworzyły mniej, przesuwa się ich „start”,
+      // żeby muzyka po powrocie do rozdziału ruszała z właściwego miejsca
+      const strata = (1 - p.tempo)*(p.atak/2 + (p.trzymaj - p.atak) + p.powrot/2);
+      for (const z of [...Object.values(sciezki), ...Object.values(utwory)]) { const src = z.zrodlo; if (!src) continue;
+        const r = src.playbackRate; r.cancelScheduledValues(now); r.setValueAtTime(r.value, now);
+        r.linearRampToValueAtTime(p.tempo, now + p.atak); r.setValueAtTime(p.tempo, wroc); r.linearRampToValueAtTime(1, koniec);
+        z.start += strata; }
+    }
   }
   addEventListener('dzwiek:efekt', e => { if (!A || !grupaTla) return;
     const p = ZABIERA_SWIAT[e.detail?.nazwa]; if (p) return zabierzSwiat(p);
