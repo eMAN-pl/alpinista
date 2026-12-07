@@ -13,7 +13,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3', puf: 'puf.mp3', oszus: 'freesound_community-rocks-6129.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3', puf: 'puf.mp3', oszus: 'freesound_community-rocks-6129.mp3', shipit: 'dragon-studio-crowd-cheer-and-applause-406644.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -199,7 +199,7 @@
   // Nagrania (autor, 2026-12-07: „brzmi metalicznie / jak przez ścianę”) idą bez pogłosu przeglądarki.
   // Pogłos 3,4 s był robiony pod syntezę; nagrania mają własną przestrzeń i druga warstwa je mętniła.
   // Kompresor zostaje (przy skale ściska najwyżej 1 dB). Syntetyczne zapasy („nazwa~”) mają pogłos jak dawniej.
-  const NAGRANIA = new Set(['klik', 'puf', 'oszus', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
+  const NAGRANIA = new Set(['klik', 'puf', 'oszus', 'shipit', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
   // Przegląd pogłosu efektów syntetycznych (autor, 2026-12-07). Tylko lokalnie, do porównania w mikserze:
   // „propozycja” = krótszy pogłos (1,6 s zamiast 3,4) i osobna ilość dla każdego efektu:
   //   0   — ciało i ekran, z bliska: oddech, serce, mysz, klawiatura, celownik, dmuchnięcie
@@ -756,7 +756,19 @@
       uderz(o, t + 2.9, {f: 1800, q: 3, dur: .012, vol: .12}); uderz(o, t + 2.98, {f: 2200, q: 3, dur: .008, vol: .05});
       return 3.6;
     },
-    shipit(o, t) {                                 // tuby z konfetti, owacja całej sali — i nagle zostaje kilka osób
+    shipit(o, t) {
+      // tuby z konfetti (synteza), owacja sali — nagranie autora (crowd-cheer-and-applause-406644, 4,4 s:
+      // szczyt 0,5–1,5 s, siada do 3 s) — a gdy sala usiądzie, klaszczą jeszcze trzy osoby (synteza, cicho)
+      [[0, 0, 1], [.17, -.5, .7], [.3, .5, .6]].forEach(([x, pan, m]) => {
+        uderz(o, t + x, {f: 700, q: .5, dur: .06, vol: .8*m, szum: 'pink', pan}); ton(o, t + x, {f: 140, f2: 50, dur: .1, vol: .6*m, pan});
+        uderz(o, t + x, {f: 4000, q: .5, dur: .01, vol: .4*m, typ: 'highpass', pan}); });
+      probka('shipit').then(b => { const s = A.createBufferSource(), g = gain(.3); s.buffer = b; s.connect(g).connect(o);
+        s.start(Math.max(t + .05, A.currentTime + .005)); }).catch(() => S['shipit~'](o, t));
+      for (let c = 0; c < 3; c++) { const okres = .17 + R()*.14, pan = R()*1.8 - .9, f = 900 + R()*1700;
+        for (let x = 2.3 + R()*.2; x < 3.7; x += okres*(1 + (R() - .5)*.15)) uderz(o, t + x, {f: f*(1 + (R() - .5)*.2), q: 1.3, dur: .018, vol: .09*(1 - .3*x/3.7), pan}); }
+      return 4.6;
+    },
+    'shipit~'(o, t) {                              // SYNTEZA (zapas): tuby z konfetti, owacja całej sali — i nagle zostaje kilka osób
       [[0, 0, 1], [.17, -.5, .7], [.3, .5, .6]].forEach(([x, pan, m]) => {
         uderz(o, t + x, {f: 700, q: .5, dur: .06, vol: .8*m, szum: 'pink', pan}); ton(o, t + x, {f: 140, f2: 50, dur: .1, vol: .6*m, pan});
         uderz(o, t + x, {f: 4000, q: .5, dur: .01, vol: .4*m, typ: 'highpass', pan}); });
