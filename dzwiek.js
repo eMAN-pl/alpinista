@@ -57,7 +57,9 @@
       { n: E('smiech-dzieci'), pierwszy: [25, 45], przerwa: [80, 150], max: 3, glos: .55, dal: [.55, 1] } ],
     'dolina-pieciu-stawow': [
       { n: E('kroki-skaly'), pierwszy: [6, 12], przerwa: [22, 45], glos: .8, dal: [.2, .7] },
-      { n: E('serce'), dl: [6, 9], pierwszy: [40, 60], przerwa: [70, 120], glos: .6, dal: [.6, .8] } ],
+      // serce przy WTF na Orlej Perci (autor, 2026-12-07): rusza, gdy czytelnik dojdzie do „przede mną stanęła
+      // pionowa ściana”, i bije dalej przez „Ściana. Koniec ścieżki. WTF…”. Raz, nie losowo.
+      { n: E('serce'), przy: /stanęła pionowa ściana/, dl: [8, 10], glos: .6, dal: [.6, .8] } ],
     'kozi-wierch': [
       { n: E('kroki-szlak'), dl: [10, 18], pierwszy: [5, 10], przerwa: [20, 40], glos: 1.4, dal: [.1, .6] } ],
     mnich: [
