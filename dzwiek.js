@@ -308,6 +308,8 @@
 
   // ---------- epizody ----------
   const los = ([a, b]) => a + Math.random()*(b - a);
+  const CHODZENIE = /kroki|snieg-gleboki/, STRONY = [.6, -.6, 0];   // prawa, lewa, środek
+  let krokStrona = Math.floor(Math.random()*3);
   let epTimery = [], epRozdzial = null, epKoniec = 0, oddechGra = false, oddechByl = false;
   const epGrane = new Map();                   // epizod → ile razy w tej wizycie
   const epAkapity = new Map();                 // epizod z „przy” → akapit (szukany raz)
@@ -371,7 +373,11 @@
     const s = A.createBufferSource(), lp = A.createBiquadFilter(), g = A.createGain();
     s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 12000 - 9500*dal;    // dalej = głuszej
     s.connect(lp).connect(g);
-    if (A.createStereoPanner) { const p = A.createStereoPanner(), x = (Math.random()*2 - 1)*.7*(e.dal?.[1] === 0 ? 0 : 1);   // „tuż przy uchu” (winda, oddech) gra ze środka
+    // chodzenie (kroki, śnieg) idzie na zmianę: z prawej, z lewej, ze środka (autor, 2026-12-07);
+    // licznik wspólny dla wszystkich kroków, więc dwa kolejne nigdy nie stoją po tej samej stronie
+    const chod = CHODZENIE.test(e.n) && e.dal?.[1] !== 0;
+    if (A.createStereoPanner) { const p = A.createStereoPanner(),
+        x = chod ? STRONY[krokStrona++ % STRONY.length] : (Math.random()*2 - 1)*.7*(e.dal?.[1] === 0 ? 0 : 1);   // „tuż przy uchu” (winda, oddech) gra ze środka
       p.pan.setValueAtTime(x, t); p.pan.linearRampToValueAtTime(Math.max(-1, Math.min(1, x + (Math.random() - .5)*.4)), t + d);
       g.connect(p).connect(tor.busEp); } else g.connect(tor.busEp);
     // całe nagranie ma własne wejście i wyjście; fragment wchodzi i schodzi łagodnie
