@@ -13,7 +13,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3', puf: 'puf.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3', puf: 'puf.mp3', oszus: 'freesound_community-rocks-6129.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -199,7 +199,7 @@
   // Nagrania (autor, 2026-12-07: „brzmi metalicznie / jak przez ścianę”) idą bez pogłosu przeglądarki.
   // Pogłos 3,4 s był robiony pod syntezę; nagrania mają własną przestrzeń i druga warstwa je mętniła.
   // Kompresor zostaje (przy skale ściska najwyżej 1 dB). Syntetyczne zapasy („nazwa~”) mają pogłos jak dawniej.
-  const NAGRANIA = new Set(['klik', 'puf', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
+  const NAGRANIA = new Set(['klik', 'puf', 'oszus', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
   // Przegląd pogłosu efektów syntetycznych (autor, 2026-12-07). Tylko lokalnie, do porównania w mikserze:
   // „propozycja” = krótszy pogłos (1,6 s zamiast 3,4) i osobna ilość dla każdego efektu:
   //   0   — ciało i ekran, z bliska: oddech, serce, mysz, klawiatura, celownik, dmuchnięcie
@@ -736,7 +736,20 @@
     },
     dlugo() { return 20; },                        // tylko obserwator dymków
     test(o, t) { uderz(o, t, {f: 1500, q: 1, dur: .01, vol: .1}); return 10; },
-    oszus(o, t) {                                  // „t” wyskakuje, chwieje się i odpada
+    oszus(o, t) {
+      // „t” wyskakuje (cichy ton), chwieje się (trzy stuknięcia), a gdy odpada (efekty.js: od 1,7 s),
+      // sypią się kamienie — nagranie autora (rocks-6129, 6,4 s). Bierzemy je od 0,45 s, gdzie
+      // osypisko już narasta, przez 2,6 s, z wyciszeniem na końcu: spadek litery trwa do ok. 3,2 s.
+      ton(o, t + .1, {f: 1400, f2: 1900, dur: .05, vol: .06});
+      [1.1, 1.3, 1.5].forEach(x => uderz(o, t + x, {f: 2800, q: 6, dur: .01, vol: .06}));
+      probka('oszus').then(b => { const s = A.createBufferSource(), g = gain(0), t0 = Math.max(t + 1.65, A.currentTime + .005);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.22, t0 + .08);
+        g.gain.setValueAtTime(.22, t0 + 1.8); g.gain.linearRampToValueAtTime(0, t0 + 2.6);
+        s.buffer = b; s.connect(g).connect(o); s.start(t0, .45, 2.65); })
+        .catch(() => S['oszus~'](o, t));
+      return 4.4;
+    },
+    'oszus~'(o, t) {                               // SYNTEZA (zapas): „t” wyskakuje, chwieje się i odpada
       ton(o, t + .1, {f: 1400, f2: 1900, dur: .05, vol: .06});
       [1.1, 1.3, 1.5].forEach(x => uderz(o, t + x, {f: 2800, q: 6, dur: .01, vol: .06}));
       ton(o, t + 1.75, {f: 900, f2: 300, dur: .5, vol: .04});
