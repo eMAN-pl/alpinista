@@ -1298,7 +1298,32 @@
     klikRun = null;
   }
 
+  // „Klik. Klik. Klik.” to jeden gest: sąsiednie Kliki rozdzielone samą kropką tworzą serię.
+  // Kliknięcie dowolnego z nich odpala całość — dźwięk (dzwieki-efektow.js) i zapalanie słów.
+  const KLIK_ODSTEP = 350;
+  function seriaKlik(btn){
+    const jestKlik = el => el && el.nodeType === 1 && el.dataset && el.dataset.fx === 'klik';
+    const tylkoKropka = n => n && n.nodeType === 3 && /^\.\s*$/.test(n.nodeValue);
+    let pierwszy = btn;
+    while (tylkoKropka(pierwszy.previousSibling) && jestKlik(pierwszy.previousSibling.previousSibling))
+      pierwszy = pierwszy.previousSibling.previousSibling;
+    const seria = [pierwszy];
+    let el = pierwszy;
+    while (tylkoKropka(el.nextSibling) && jestKlik(el.nextSibling.nextSibling)) { el = el.nextSibling.nextSibling; seria.push(el); }
+    return seria;
+  }
+  const klikZapal = [];
+  function zapalSerie(btn){
+    klikZapal.splice(0).forEach(clearTimeout);
+    const seria = seriaKlik(btn);
+    seria.forEach((el, i) => {
+      klikZapal.push(setTimeout(() => el.classList.add('klik-zapal'), i*KLIK_ODSTEP));
+      klikZapal.push(setTimeout(() => el.classList.remove('klik-zapal'), i*KLIK_ODSTEP + 520));
+    });
+  }
+
   function klik(btn, ev){
+    zapalSerie(btn);
     const teraz = performance.now();
     klikLevel = teraz - klikLast < 2200 ? Math.min(5, klikLevel + 1) : 1;
     klikLast = teraz;
@@ -1513,6 +1538,7 @@
       start(name, btn);
     },
     enter(btn) { if (enabled) enter(btn); },
+    seriaKlik, KLIK_ODSTEP,
     wlacz(flag) {
       enabled = !!flag;
       if (!enabled) { [...active.keys()].forEach(stop); clearAll(); clearKlik(); stopEnter(); stopCzat(); stopTest(); stopOdp(); }

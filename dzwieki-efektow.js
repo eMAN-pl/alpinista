@@ -13,7 +13,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch2.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3', message3: 'message3.mp3', camera: 'camera.mp3', odpadasz: 'heavy_rock.mp3', klik: 'click.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -199,7 +199,7 @@
   // Nagrania (autor, 2026-12-07: „brzmi metalicznie / jak przez ścianę”) idą bez pogłosu przeglądarki.
   // Pogłos 3,4 s był robiony pod syntezę; nagrania mają własną przestrzeń i druga warstwa je mętniła.
   // Kompresor zostaje (przy skale ściska najwyżej 1 dB). Syntetyczne zapasy („nazwa~”) mają pogłos jak dawniej.
-  const NAGRANIA = new Set(['cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
+  const NAGRANIA = new Set(['klik', 'cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk', 'sernik']);
   // Przegląd pogłosu efektów syntetycznych (autor, 2026-12-07). Tylko lokalnie, do porównania w mikserze:
   // „propozycja” = krótszy pogłos (1,6 s zamiast 3,4) i osobna ilość dla każdego efektu:
   //   0   — ciało i ekran, z bliska: oddech, serce, mysz, klawiatura, celownik, dmuchnięcie
@@ -620,7 +620,18 @@
       uderz(o, t + .361, {f: 2600, q: 2, dur: .01, vol: .28});
       return 1.2;
     },
-    klik(o, t) {                                   // klik myszy i przytłumiony szum „myślenia”, bez pikania
+    klik(o, t, btn) {
+      // nagranie autora (click.mp3): wciśnięcie i puszczenie myszy, dźwięk zaczyna się 0,075 s od początku
+      // pliku, więc odtwarzanie rusza od 0,07 s. „Klik. Klik. Klik.” to jedna seria: trzy identyczne
+      // kliki w równym rytmie (efekty.js zapala w tym samym rytmie kolejne słowa) — automatyzm, bez zmian
+      const E = window.Efekty, n = E && E.seriaKlik && btn ? E.seriaKlik(btn).length : 1, krok = ((E && E.KLIK_ODSTEP) || 350)/1000;
+      probka('klik').then(b => {
+        for (let i = 0; i < n; i++) { const s = A.createBufferSource(), g = gain(.8);
+          s.buffer = b; s.connect(g).connect(o); s.start(Math.max(t + i*krok, A.currentTime + .005), .07, .25); }
+      }).catch(() => S['klik~'](o, t));
+      return (n - 1)*krok + .5;
+    },
+    'klik~'(o, t) {                                // SYNTEZA (zapas): klik myszy i przytłumiony szum „myślenia”, bez pikania
       const teraz = performance.now(); klikLevel = teraz - klikLast < 2200 ? Math.min(5, klikLevel + 1) : 1; klikLast = teraz;
       const L = klikLevel, d = (450 + 320*L)/1000;
       uderz(o, t, {f: 3500, q: 2, dur: .004, vol: .3}); uderz(o, t + .002, {f: 1100, q: 3, dur: .008, vol: .15});         // wciśnięcie
@@ -784,7 +795,7 @@
   // ---------- przełącznik, głośność, podpięcie pod silnik ----------
   let glosnosc = .8;
   // wyrównanie poziomów po pomiarze (Dzwieki.zmierz): ciche szkice podciągnięte do reszty
-  const POZIOM = {szron: 1.8, puf: 2, kadr: 1.6, oszus: 1.8, 'dwa~': 1.4, swietliki: .6, dwa: 3.2, choinka: .5, brocken: 2.2, klik: 1.5, wtf: .56, 'wtf-stary': .56, 'most-stary': 1.5, oczami: 1.3};
+  const POZIOM = {szron: 1.8, puf: 2, kadr: 1.6, oszus: 1.8, 'dwa~': 1.4, swietliki: .6, dwa: 3.2, choinka: .5, brocken: 2.2, 'klik~': 1.5, wtf: .56, 'wtf-stary': .56, 'most-stary': 1.5, oczami: 1.3};
   const graj = new Map();                          // nazwa → szyna grającego dźwięku
   function zagraj(name, btn) {
     if (!wlaczony || !A || !S[name]) return;

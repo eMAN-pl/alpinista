@@ -97,6 +97,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   color-mix(in srgb, var(--text) 12%, var(--bg)) 100%);
   background-size:260% 100%;animation:shimmer 1.15s linear infinite}
 .is-loading{color:transparent !important}
+/* seria „Klik. Klik. Klik.”: słowa zapalają się po kolei, w rytm kliknięć */
+.ref.klik-zapal{color:var(--accent);transition:color .05s}
 .is-loading [data-fx]{color:transparent !important;text-decoration-color:transparent !important}
 .ripple{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
   border:1.5px solid var(--accent);animation:rip .5s ease-out forwards}
