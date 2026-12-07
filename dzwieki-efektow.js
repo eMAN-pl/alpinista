@@ -195,6 +195,10 @@
     while (t < 2) { const h = .004; t += h; vy += 1500*h; x += vx*h; y += vy*h; if (Math.hypot(x + bok, y + 3) > L) return {t, v: Math.hypot(vx, vy)}; }
     return {t: .45, v: 500};
   }
+  // Nagrania (autor, 2026-12-07: „brzmi metalicznie / jak przez ścianę”) idą bez pogłosu przeglądarki.
+  // Pogłos 3,4 s był robiony pod syntezę; nagrania mają własną przestrzeń i druga warstwa je mętniła.
+  // Kompresor zostaje (przy skale ściska najwyżej 1 dB). Syntetyczne zapasy („nazwa~”) mają pogłos jak dawniej.
+  const NAGRANIA = new Set(['cyk', 'odpadasz', 'wtf', 'wtf-stary', 'blysk']);
   const GLOS_ODPADASZ = .24;   // RMS ok. −23 dB: między dawną syntezą (−24,4) a pełnym .3 (−21,1)
   const tykCache = new WeakMap();
   function tykniecia(b) {                         // początki tyknięć w nagraniu: skok ponad próg po ciszy
@@ -717,7 +721,7 @@
       if (m.type === 'childList') for (const n of m.addedNodes) {
         if (!(n instanceof HTMLElement)) continue;
         if (n.classList.contains('dymek')) {
-          const o = szyna(n.classList.contains('dziecko') ? -.25 : .25, .15, poziom('dlugo')).in;
+          const o = szyna(n.classList.contains('dziecko') ? -.25 : .25, 0, poziom('dlugo')).in;   // powiadomienia to nagrania: bez pogłosu
           wiadomosc(o, t, n.classList.contains('dziecko') ? 'd' : n.querySelector('.pisze') ? 'mysli' : 't');   // „…” taty = kropki „pisze”
         }
         if (n.classList.contains('msg')) { const o = szyna(n.classList.contains('me') ? .3 : (R() - .5)*.8, .1, poziom('enter')).in;
@@ -762,7 +766,7 @@
     const t = A.currentTime + .02, stary = graj.get(name);
     if (stary) stary.stop(t);
     const klucz = staraWersja && S[name + '~'] ? name + '~' : name;
-    const sz = szyna(0, name === 'lawinki' || name === 'kamienie' || name === 'szczelina' ? .5 : name === 'cyk' ? .03 : .25, (POZIOM[klucz] || 1)*poziom(name));
+    const sz = szyna(0, NAGRANIA.has(name) ? 0 : name === 'lawinki' || name === 'kamienie' || name === 'szczelina' ? .5 : .25, (POZIOM[klucz] || 1)*poziom(name));
     const dl = S[klucz](sz.in, t, btn) || 6;
     // tło rozdziału na chwilę cichnie pod efektem (dzwiek.js)
     dispatchEvent(new CustomEvent('dzwiek:efekt', {detail: {nazwa: name, czas: Math.min(dl, 8)}}));
@@ -830,7 +834,7 @@
       if (!A) przygotuj(wspolny());
       wlaczony = true; A.resume();
       const el = atrapaEl().firstChild, t = A.currentTime + .03;
-      if (name === 'dlugo') { const o = szyna(0, .15, poziom('dlugo')).in;
+      if (name === 'dlugo') { const o = szyna(0, 0, poziom('dlugo')).in;
         [[1, 'd'], [2.2, 't'], [3.4, 'd'], [4.6, 't'], [6, 'mysli']].forEach(([x, k]) => wiadomosc(o, t + x, k)); return; }
       if (name === 'test') { const o = szyna(0, .15, poziom('test')).in; ton(o, t, {f: 1200, dur: .05, vol: .04});
         for (let x = 0; x < 1.55; x += .11) uderz(o, t + .6 + x, {f: 2400, q: 5, dur: .006, vol: .04});
