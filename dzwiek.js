@@ -146,6 +146,8 @@
     wyjscie = A.createGain();
     wyjscie.connect(tor.cisza).connect(tor.limit).connect(A.destination);
     grupaTla = A.createGain(); grupaTla.connect(tor.tloHp).connect(tor.tloDol).connect(wyjscie);
+    // tło i epizody wchodzą do grupy osobnymi szynami — wskaźniki miksera mierzą je oddzielnie
+    tor.busTlo = A.createGain(); tor.busEp = A.createGain(); tor.busTlo.connect(grupaTla); tor.busEp.connect(grupaTla);
     grupaMuzyki = A.createGain();
     grupaMuzyki.connect(tor.muzHp).connect(tor.muzSrodek).connect(tor.muzGora).connect(tor.komp).connect(wyjscie);
     tor.komp.connect(tor.pogSend).connect(tor.pog).connect(wyjscie);
@@ -202,7 +204,7 @@
   const sciezki = {};                          // nazwa → {g, zrodlo, poz, start}
   function sciezka(n) {
     if (sciezki[n]) return sciezki[n];
-    const g = A.createGain(); g.gain.value = 0; g.connect(grupaTla);
+    const g = A.createGain(); g.gain.value = 0; g.connect(tor.busTlo);
     return sciezki[n] = {n, g, zrodlo: null, poz: 0, start: 0, gra: false};
   }
   async function graj(n, czas) {
@@ -339,7 +341,7 @@
     s.connect(lp).connect(g);
     if (A.createStereoPanner) { const p = A.createStereoPanner(), x = (Math.random()*2 - 1)*.7*(e.dal?.[1] === 0 ? 0 : 1);   // „tuż przy uchu” (winda, oddech) gra ze środka
       p.pan.setValueAtTime(x, t); p.pan.linearRampToValueAtTime(Math.max(-1, Math.min(1, x + (Math.random() - .5)*.4)), t + d);
-      g.connect(p).connect(grupaTla); } else g.connect(grupaTla);
+      g.connect(p).connect(tor.busEp); } else g.connect(tor.busEp);
     // całe nagranie ma własne wejście i wyjście; fragment wchodzi i schodzi łagodnie
     const we = caly ? .05 : Math.min(1.2, d/4), wy = caly ? .2 : Math.min(1.5, d/3);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + we); g.gain.setValueAtTime(v, t + d - wy); g.gain.linearRampToValueAtTime(0, t + d);
@@ -530,7 +532,11 @@
     // Scena rozdziału (autor, 2026-12-07): oś czasu tła, muzyki i epizodów z głośnością z miksera.
     // Narzędzie leży w robocze/ (zostaje lokalnie, jak cały mikser) — tu tylko dostęp do danych.
     window.__dzwiekScena = { EPIZODY, ODDECH_WSTEPU, TLA, NAZWY, MUZYKA, MUZYKA_ROZDZIALU, LUFS, ODDECH, poziomTla, poziomMuzyki,
-      bufor, muzBufor, sekcje, rozdzial, epizod, panel, kontekst: () => { kontekst(); A.resume(); } };
+      bufor, muzBufor, sekcje, rozdzial, epizod, panel, kontekst: () => { kontekst(); A.resume(); },
+      // punkty podsłuchu dla wskaźników (robocze/mikser-wskazniki.js)
+      podsluch: () => { kontekst(); return { A, tlo: tor.busTlo, ep: tor.busEp, grupaTla, muz: [tor.komp, tor.pog], wyjscie: tor.limit,
+        efekty: window.Dzwieki?.wyjscie?.() || null }; } };
+    { const s = document.createElement('script'); s.src = `${BAZA}robocze/mikser-wskazniki.js?${Date.now()}`; document.head.append(s); }
     { const s = document.createElement('script'); s.src = `${BAZA}robocze/mikser-scena.js?${Date.now()}`; document.head.append(s); }
     naglowek('Grupy');
     wiersz('grupy', 'tla', 'Tła rozdziałów');

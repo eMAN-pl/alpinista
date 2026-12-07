@@ -8,7 +8,7 @@
 (() => {
   if (new URLSearchParams(location.search).get('fx')) return;        // tryb klatki: cisza
 
-  let A = null, master = null, wet = null, wlaczony = false, prezencja = null;
+  let A = null, master = null, wet = null, wlaczony = false, prezencja = null, wyjscieE = null;
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
@@ -59,7 +59,7 @@
     prezencja = ctx.createBiquadFilter(); prezencja.type = 'peaking'; prezencja.frequency.value = 3000; prezencja.Q.value = .9;
     let kor = true; try { kor = localStorage.getItem('alpinista:korekta') !== '0'; } catch {}
     prezencja.gain.value = kor ? 2.5 : 0;
-    master.connect(prezencja).connect(comp).connect(ctx.destination);
+    master.connect(prezencja).connect(comp).connect(ctx.destination); wyjscieE = comp;
     const rev = ctx.createConvolver(); rev.buffer = impuls(ctx, 3.4, 2.4);
     wet = ctx.createGain(); wet.gain.value = .8; wet.connect(rev).connect(master);
   }
@@ -762,6 +762,7 @@
     atrapa = document.createElement('p'); atrapa.style.cssText = 'position:fixed;left:40%;top:30%;width:120px;height:20px;opacity:0;pointer-events:none';
     const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:100px;height:20px'; atrapa.append(sp); document.body.append(atrapa); return atrapa; };
   window.Dzwieki = { _bidon: b => bidonUderzenia(b),
+    wyjscie: () => { if (!A) przygotuj(wspolny()); return wyjscieE; },        // podsłuch wskaźników miksera
     lista: () => Object.keys(S).filter(k => !k.endsWith('~')),
     ustaw(mix) { MIX = mix || {}; },
     graj(name) {                                   // odsłuch z miksera: bez efektu na ekranie
