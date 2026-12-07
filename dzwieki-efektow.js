@@ -786,6 +786,23 @@
   const TAU8 = Math.PI*2*8;
   let ruchStan = null;
 
+  // ---------- test na człowieka (Rysy) — dźwięki interfejsu, nie gór (autor, 2026-12-07: „tego nie słychać”) ----------
+  // Zaznaczenie pola: click.mp3 (ten sam klik co w Kliku — znowu jeden klik zamiast myślenia), potem
+  // miękkie, równe tyknięcia sprawdzania, a wynik „Ups. Nie jestem.” to jedno głuche uderzenie odmowy:
+  // nisko, bez melodii (wcześniej dwa tony jak „uh-oh” z konsoli — za cicho i za bardzo chiptune).
+  // Pojawienie się okienka bez dźwięku. Wszystko suche, bez pogłosu.
+  const testSzyna = () => szyna(0, 0, poziom('test')).in;
+  function testSprawdzanie(o, t) {
+    probka('klik').then(b => { const s = A.createBufferSource(), g = gain(.8); s.buffer = b; s.connect(g).connect(o);
+      s.start(Math.max(t, A.currentTime + .005), .07, .25); }).catch(() => uderz(o, t, {f: 3500, q: 2, dur: .004, vol: .3}));
+    for (let x = .3; x < 1.55; x += .16) uderz(o, t + x, {f: 1700, q: 3, dur: .008, vol: .13, typ: 'bandpass'});
+  }
+  function testOdmowa(o, t) {
+    ton(o, t, {f: 150, f2: 118, dur: .26, vol: .42, typ: 'triangle', atak: .006});
+    ton(o, t, {f: 75, f2: 60, dur: .3, vol: .3, atak: .006});
+    uderz(o, t, {f: 260, q: .8, dur: .05, vol: .3, typ: 'lowpass', szum: 'brown'});
+  }
+
   // ---------- zdarzenia z DOM-u: dymki, test, ruch ----------
   function zDomu(muts) {
     if (!wlaczony || !A) return;
@@ -800,14 +817,11 @@
         }
         if (n.classList.contains('msg')) { const o = szyna(n.classList.contains('me') ? .3 : (R() - .5)*.8, .1, poziom('enter')).in;
           ton(o, t, {f: n.classList.contains('me') ? 880 : 520 + R()*300, dur: .07, vol: .045}); }
-        if (n.classList.contains('test-czlowieka')) ton(szyna(0, .1, poziom('test')).in, t, {f: 1200, dur: .05, vol: .04});
       }
       if (m.type === 'attributes' && m.target instanceof HTMLElement) {
         const el = m.target, o = k => szyna(0, .15, poziom(k)).in;
-        if (el.classList.contains('tc-pole') && el.classList.contains('krec') && !el.dataset.dz) { el.dataset.dz = 1; const b = o('test');
-          for (let x = 0; x < 1.55; x += .11) uderz(b, t + x, {f: 2400, q: 5, dur: .006, vol: .04}); }
-        if (el.classList.contains('tc-pole') && el.classList.contains('zle') && el.dataset.dz !== '2') { el.dataset.dz = 2; const b = o('test');
-          ton(b, t, {f: 330, dur: .14, vol: .08, typ: 'square'}); ton(b, t + .16, {f: 247, dur: .25, vol: .08, typ: 'square'}); }
+        if (el.classList.contains('tc-pole') && el.classList.contains('krec') && !el.dataset.dz) { el.dataset.dz = 1; testSprawdzanie(testSzyna(), t); }
+        if (el.classList.contains('tc-pole') && el.classList.contains('zle') && el.dataset.dz !== '2') { el.dataset.dz = 2; testOdmowa(testSzyna(), t); }
         // WTF z Orlej Perci odpala się poza silnikiem (script.js: glitch). Restart animacji zdejmuje
         // i zakłada klasę — w jednej paczce zmian są dwa wpisy, a dźwięk ma zagrać raz.
         if (el.dataset.fx === 'wtf-stary' && el.classList.contains('is-glitching') && !stary) { stary = true; zagraj('wtf-stary', el); }
@@ -914,9 +928,7 @@
       const el = atrapaEl().firstChild, t = A.currentTime + .03;
       if (name === 'dlugo') { const o = szyna(0, 0, poziom('dlugo')).in;
         [[1, 'd'], [2.2, 't'], [3.4, 'd'], [4.6, 't'], [6, 'mysli']].forEach(([x, k]) => wiadomosc(o, t + x, k)); return; }
-      if (name === 'test') { const o = szyna(0, .15, poziom('test')).in; ton(o, t, {f: 1200, dur: .05, vol: .04});
-        for (let x = 0; x < 1.55; x += .11) uderz(o, t + .6 + x, {f: 2400, q: 5, dur: .006, vol: .04});
-        ton(o, t + 2.2, {f: 330, dur: .14, vol: .08, typ: 'square'}); ton(o, t + 2.36, {f: 247, dur: .25, vol: .08, typ: 'square'}); return; }
+      if (name === 'test') { const o = testSzyna(); testSprawdzanie(o, t + .3); testOdmowa(o, t + 1.9); return; }
       if (name === 'enter') { zagraj('enter', el); const o = szyna(0, .1, poziom('enter')).in;
         let x = 2.1, gap = .9; while (x < 9.4) { ton(o, t + x, {f: 520 + R()*300, dur: .07, vol: .045, pan: (R() - .5)*.8}); x += gap; gap = Math.max(.055, gap*.8); } return; }
       zagraj(name, el);
