@@ -1471,7 +1471,8 @@
      „Może zabrakło testu na człowieczeństwo? Klik. Enter. Masz absolutną rację.” — drugie Enter
      nie otwiera rozmowy, tylko wysyła prompt: odpowiedź znika i wraca tak, jak pisze model —
      kropki „pisze…”, potem tekst kawałkami z kursorem, na końcu przebiega po nim połysk.
-     Bez kliknięcia zdanie stoi w tekście normalnie (autor, 2026-11-16). */
+     Przed pierwszym Enter odpowiedzi nie widać (autor, 2026-12-07; wcześniej stała w tekście):
+     ukrywa ją style.css, a tutaj dostaje klasę „odkryte” i zostaje już widoczna. */
   let odpRun = null;
   function stopOdp(){ if (!odpRun) return; odpRun.timers.forEach(clearTimeout); odpRun.em.innerHTML = odpRun.html;
     odpRun.em.classList.remove('gen', 'gen-blysk'); odpRun.btn.setAttribute('aria-pressed', 'false'); odpRun = null; }
@@ -1479,7 +1480,7 @@
     if (odpRun) { stopOdp(); return; }
     const run = odpRun = {btn, em, html: em.innerHTML, timers: []}, at = (ms, fn) => run.timers.push(setTimeout(fn, ms));
     const tekst = em.textContent; btn.setAttribute('aria-pressed', 'true');
-    em.classList.add('gen'); em.innerHTML = '<span class="gen-kropki" aria-hidden="true"><i></i><i></i><i></i></span>';
+    em.classList.add('gen', 'odkryte'); em.innerHTML = '<span class="gen-kropki" aria-hidden="true"><i></i><i></i><i></i></span>';
     let tm = 900, i = 0;
     const krok = () => { const ile = 1 + Math.floor(R()*3); i = Math.min(tekst.length, i + ile);
       em.innerHTML = ''; em.append(tekst.slice(0, i)); const k = document.createElement('span'); k.className = 'gen-kursor'; k.setAttribute('aria-hidden', 'true'); em.append(k); };

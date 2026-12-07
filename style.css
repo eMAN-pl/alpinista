@@ -1004,6 +1004,13 @@ article a:hover {
   color: var(--accent);
 }
 
+/* „Enter. Masz absolutną rację.” (Gran Paradiso): odpowiedzi nie widać, dopóki czytelnik nie
+   naciśnie Enter (autor, 2026-12-07). Miejsce zostaje (visibility), więc nic nie skacze.
+   Z wyłączonymi efektami Enter nic nie robi — wtedy zdanie stoi normalnie. */
+html.js:not(.bez-efektow) .ref[data-fx="enter"] ~ em:not(.odkryte) {
+  visibility: hidden;
+}
+
 /* „WTF” — słowo się rozsypuje: dwie przesunięte połówki z czerwoną i turkusową poświatą */
 .fx-wtf {
   position: relative;      /* nosi nałożone połówki */
