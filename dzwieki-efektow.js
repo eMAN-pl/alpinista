@@ -282,12 +282,12 @@
   function krusz(poziomy) { const w = A.createWaveShaper(), n = 2048, c = new Float32Array(n);
     for (let i = 0; i < n; i++) { const x = i/(n - 1)*2 - 1; c[i] = Math.round(x*poziomy)/poziomy; } w.curve = c; return w; }
   const S = {
-    tlen(o, t) {                                   // serce co 820 ms, ciężki oddech, gasnące uszy
+    tlen(o, t) {                                   // serce co 820 ms, ciężki oddech, pisk w uszach
+      // Świat (tło i muzyka) gaśnie i się przytłumia w dzwiek.js (ZABIERA_SWIAT) — serce i oddech
+      // zostają blisko i czyste, więc tu już bez filtra na oddechu; serce odrobinę mocniej.
       const d = 5.2;
-      for (let k = 0; k*.82 < d - .3; k++) serce(o, t + k*.82, .25 + .75*envF(k*.82/d, .38, .3));
-      const lp = filt('lowpass', 5000, .7); lp.connect(o);
-      krzywa(lp.frequency, t, d, u => 5000 - 4300*envF(u, .38, .3));
-      for (let k = 0; k*1.7 < d - .6; k++) oddech(lp, t + .2 + k*1.7, {wdech: .6, wydech: .9, vol: .3*envF(k*1.7/d, .38, .3) + .05, f: 1000});
+      for (let k = 0; k*.82 < d - .3; k++) serce(o, t + k*.82, 1.15*(.25 + .75*envF(k*.82/d, .38, .3)));
+      for (let k = 0; k*1.7 < d - .6; k++) oddech(o, t + .2 + k*1.7, {wdech: .6, wydech: .9, vol: .3*envF(k*1.7/d, .38, .3) + .05, f: 1000});
       const pisk = A.createOscillator(), g = gain(0); pisk.frequency.value = 5600; pisk.connect(g).connect(o);
       krzywa(g.gain, t, d, u => .018*envF(u, .5, .3)); pisk.start(t); pisk.stop(t + d);
       return d + .6;

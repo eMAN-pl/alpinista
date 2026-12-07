@@ -155,7 +155,8 @@
   //   tło:    grupaTla → górnoprzepustowy 80 Hz → półka −2 dB poniżej 200 Hz → wyjście
   //   muzyka: grupaMuzyki → górnoprzepustowy 120 Hz → −3 dB przy 2,5 kHz → półka −4 dB od 7 kHz
   //           → łagodny kompresor (crescenda nie wyskakują) → wyjście, + pogłos (odległość)
-  //   wyjście → cisza (miejsca bez dźwięku) → ogranicznik → głośniki
+  //   tło i muzyka → „uszy” (dolnoprzepustowy, zwykle otwarty; zamyka się, gdy świat ma przygasnąć,
+  //   np. przy tlenie) → wyjście → cisza (miejsca bez dźwięku) → ogranicznik → głośniki
   function kontekst() {
     if (A) return A;
     A = window.alpinistaCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -165,17 +166,18 @@
       tloHp: f('highpass', 80), tloDol: f('lowshelf', 200),
       muzHp: f('highpass', 120), muzSrodek: f('peaking', 2500, 1), muzGora: f('highshelf', 7000),
       komp: A.createDynamicsCompressor(), pogSend: A.createGain(), pog: A.createConvolver(),
-      cisza: A.createGain(), limit: A.createDynamicsCompressor(),
+      cisza: A.createGain(), limit: A.createDynamicsCompressor(), uszy: f('lowpass', 20000, .5),
     };
     tor.pog.buffer = impuls(2.6);
     wyjscie = A.createGain();
     wyjscie.connect(tor.cisza).connect(tor.limit).connect(A.destination);
-    grupaTla = A.createGain(); grupaTla.connect(tor.tloHp).connect(tor.tloDol).connect(wyjscie);
+    tor.uszy.connect(wyjscie);
+    grupaTla = A.createGain(); grupaTla.connect(tor.tloHp).connect(tor.tloDol).connect(tor.uszy);
     // tło i epizody wchodzą do grupy osobnymi szynami — wskaźniki miksera mierzą je oddzielnie
     tor.busTlo = A.createGain(); tor.busEp = A.createGain(); tor.busTlo.connect(grupaTla); tor.busEp.connect(grupaTla);
     grupaMuzyki = A.createGain();
-    grupaMuzyki.connect(tor.muzHp).connect(tor.muzSrodek).connect(tor.muzGora).connect(tor.komp).connect(wyjscie);
-    tor.komp.connect(tor.pogSend).connect(tor.pog).connect(wyjscie);
+    grupaMuzyki.connect(tor.muzHp).connect(tor.muzSrodek).connect(tor.muzGora).connect(tor.komp).connect(tor.uszy);
+    tor.komp.connect(tor.pogSend).connect(tor.pog).connect(tor.uszy);
     ustawKorekte();
     return A;
   }
@@ -503,7 +505,22 @@
   // Tło rozdziału na chwilę cichnie pod dźwiękiem efektu — efekt ma być wyraźny, a tło nie ma
   // się z nim kłócić. Wraca łagodnie po sekundzie.
   // Pod efektem przycicha tło, a przy korekcie także muzyka — efekt ma stać na pierwszym planie.
+  // Niektóre efekty zabierają świat dłużej i głębiej — tło i muzyka gasną razem z obrazem i się
+  // przytłumiają (filtr „uszy”), a zostaje sam efekt. Czasy w sekundach od startu efektu.
+  //   tlen (Everest): tunel w efekty.js zamyka się przez 2 s (38% z 5,2 s), otwiera od 3,64 s do 5,2 s;
+  //   słuch wraca trochę wolniej niż obraz, jak oddech, który się uspokaja (autor, 2026-12-07).
+  const ZABIERA_SWIAT = { tlen: { atak: 2, dol: .12, hz: 550, trzymaj: 3.64, powrot: 2.2 } };
+  function zabierzSwiat(p) {
+    const now = A.currentTime, wroc = now + p.trzymaj, koniec = wroc + p.powrot;
+    const linia = (g, dol, gora) => { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(dol, now + p.atak); g.setValueAtTime(dol, wroc); g.linearRampToValueAtTime(gora, koniec); };
+    linia(grupaTla.gain, p.dol*tloPodMuzyka(), tloPodMuzyka());
+    linia(grupaMuzyki.gain, p.dol, 1);
+    const hz = tor.uszy.frequency; hz.cancelScheduledValues(now); hz.setValueAtTime(hz.value, now);
+    hz.exponentialRampToValueAtTime(p.hz, now + p.atak); hz.setValueAtTime(p.hz, wroc); hz.exponentialRampToValueAtTime(20000, koniec);
+  }
   addEventListener('dzwiek:efekt', e => { if (!A || !grupaTla) return;
+    const p = ZABIERA_SWIAT[e.detail?.nazwa]; if (p) return zabierzSwiat(p);
     const now = A.currentTime, czas = e.detail?.czas ?? 3;
     const zjazd = (g, dol, wroc) => { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
       g.linearRampToValueAtTime(dol, now + .25); g.setValueAtTime(dol, now + czas); g.linearRampToValueAtTime(wroc, now + czas + 1.2); };
@@ -592,7 +609,7 @@
       ustawScene: nowa => { SCENA = nowa; try { localStorage.setItem(KLUCZ_SCENY, JSON.stringify(SCENA)); } catch {}
         epStop(); epRozdzial = null; if (A) epizodyDla(wlaczone() && !solo ? rozdzial() : null); },
       // punkty podsłuchu dla wskaźników (robocze/mikser-wskazniki.js)
-      podsluch: () => { kontekst(); return { A, tlo: tor.busTlo, ep: tor.busEp, grupaTla, muz: [tor.komp, tor.pog], wyjscie: tor.limit,
+      podsluch: () => { kontekst(); return { A, tlo: tor.busTlo, ep: tor.busEp, grupaTla, grupaMuzyki, uszy: tor.uszy, muz: [tor.komp, tor.pog], wyjscie: tor.limit,
         efekty: window.Dzwieki?.wyjscie?.() || null }; } };
     // narzędzia miksera (robocze/, tylko lokalnie); async = false: okna wczytują się przed resztą
     for (const n of ['mikser-okna', 'mikser-wskazniki', 'mikser-scena']) { const s = document.createElement('script');
