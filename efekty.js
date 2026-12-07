@@ -641,11 +641,14 @@
     /* Błysk (wstęp, „Błysk. / Liczysz do dziewięciu. / Grzmot.”): błyskawica, ciche liczenie
        pod klikniętą linijką z liczeniem i grzmot jako drżenie. Druga („Tym razem doliczasz do sześciu”) liczy do sześciu i grzmi
        mocniej — burza jest bliżej. Pierwszy zapalnik eseju, zaraz po burzy z intro. */
-    blysk: { dur: 4800,
+    blysk: { dur: 11200,
       init(s){
         const n = s.btn.closest('.line');                // zapalnikiem jest sama linijka z liczeniem
         s.ile = n && /sześciu/.test(n.textContent) ? 6 : 9;
-        s.dur = 620 + s.ile*334 + 1500;
+        // Tempo liczenia = tykanie zegara (autor, 2026-12-07): cyfra co sekundę, każda razem z tyknięciem
+        // (dzwieki-efektow.js, ten sam KROK). Grzmot przychodzi w miejscu kolejnego tyknięcia.
+        s.krok = 1000;
+        s.dur = 620 + s.ile*s.krok + 1500;
         // Liczenie idzie pionowo pod linijką, cyfra pod cyfrą, i zostaje na stronie (autor, 16.11):
         // wstęp może się wydłużyć, a tekst nie skacze drugi raz, gdy liczba by znikała.
         // Cyfry dochodzą po jednej i za każdą tekst niżej rozsuwa się o wiersz (autor, 16.11).
@@ -666,10 +669,10 @@
           c.fillRect(0,0,W,H);
           if (!jasny) M.bright *= 1 + .45*fo;
         }
-        const k = clamp(Math.floor((ms - 620)/334) + 1, 0, s.ile);
+        const k = clamp(Math.floor((ms - 620)/s.krok) + 1, 0, s.ile);
         if (s.licz && !s.juz && k !== s.k) { s.k = k;
           while (s.licz.children.length < k) { const d = document.createElement('i'); d.textContent = s.licz.children.length + 1; s.licz.append(d); } }
-        const g = ms - (620 + s.ile*334);
+        const g = ms - (620 + s.ile*s.krok);
         if (g > 0) {
           const moc = s.ile === 6 ? 1.6 : 1, a = moc*4.2*Math.exp(-g/420)*Math.min(1, g/60);
           M.dx += a*(Math.sin(g*.071) + .5*Math.sin(g*.19)); M.dy += a*.7*(Math.sin(g*.083) + .5*Math.sin(g*.23));

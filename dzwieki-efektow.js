@@ -12,7 +12,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch.mp3', tykanie: 'tykanie.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -194,6 +194,13 @@
     let x = 0, y = 0, vx = 26, vy = -40, t = 0;
     while (t < 2) { const h = .004; t += h; vy += 1500*h; x += vx*h; y += vy*h; if (Math.hypot(x + bok, y + 3) > L) return {t, v: Math.hypot(vx, vy)}; }
     return {t: .45, v: 500};
+  }
+  const tykCache = new WeakMap();
+  function tykniecia(b) {                         // początki tyknięć w nagraniu: skok ponad próg po ciszy
+    if (tykCache.has(b)) return tykCache.get(b);
+    const d = b.getChannelData(0), sr = b.sampleRate, out = []; let ost = -1;
+    for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > .05 && (ost < 0 || i - ost > .5*sr)) { out.push(i/sr); ost = i; }
+    tykCache.set(b, out); return out;
   }
   function blyskIle(btn) {
     const n = btn.closest('.line');                 // zapalnikiem jest linijka z liczeniem
@@ -436,15 +443,29 @@
         krzywa(g.gain, tt, .45, u => .3*Math.sin(u*Math.PI)); os.start(tt); lfo.start(tt); os.stop(tt + .5); lfo.stop(tt + .5); }
       return d + .4;
     },
-    blysk(o, t, btn) {                             // błysk jest cichy, liczenie też (autor: bez tykania); potem grzmot
+    blysk(o, t, btn) {                             // błysk jest cichy; liczenie tyka jak zegar; potem grzmot
       // Grzmot z nagrania autora (refumedia, Pixabay), skrócony do 4,6 s. Po dziewięciu jest daleko:
       // ciszej i głucho (wysokie tony giną z odległością); po sześciu bliżej — pełny i głośniejszy.
-      const ile = blyskIle(btn), tg = t + .62 + ile*.334, blisko = ile === 6;
+      // Tykanie (autor, 2026-12-07; dragon-studio, Pixabay): 8 tyknięć co sekundę. Każda cyfra w efekty.js
+      // pojawia się co KROK i dostaje swoje tyknięcie — wycinek nagrania od wykrytego początku tyknięcia,
+      // więc opóźnienie dekodera MP3 niczego nie przesuwa. Dziewiąta cyfra bierze znowu pierwsze tyknięcie.
+      const KROK = 1, ile = blyskIle(btn), tg = t + .62 + ile*KROK, blisko = ile === 6;
+      const glosTyk = .42*(MIX.efekty?.['blysk-tyk'] ?? 1);
+      probka('tykanie').then(b => {
+        const on = tykniecia(b);
+        for (let k = 0; k < ile && on.length; k++) {
+          const tk = t + .62 + k*KROK, od = on[k % on.length], s = A.createBufferSource(), g = gain(0);
+          if (tk < A.currentTime) continue;
+          s.buffer = b; s.connect(g).connect(o);
+          g.gain.setValueAtTime(glosTyk, tk); g.gain.setValueAtTime(glosTyk, tk + KROK - .06); g.gain.linearRampToValueAtTime(0, tk + KROK - .01);
+          s.start(tk, Math.max(0, od - .004), KROK);
+        }
+      }).catch(() => {});
       probka('grzmot').then(b => {
         const s = A.createBufferSource(), lp = filt('lowpass', blisko ? 9000 : 1100, .6), g = gain(blisko ? 1 : .55);
         s.buffer = b; s.connect(lp).connect(g).connect(o); s.start(Math.max(tg, A.currentTime + .01));
       }).catch(() => grzmot(o, tg, blisko ? {moc: 1.15, dal: .45, opozn: .02} : {moc: .75, dal: .9, opozn: .02}));
-      return .62 + ile*.334 + 5;
+      return .62 + ile*KROK + 5;
     },
     puf(o, t) {                                    // dmuchnięcie, litery jak piasek od lewej do prawej, powrót
       const d = 3.9;

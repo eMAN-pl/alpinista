@@ -654,6 +654,8 @@
         const [pref, opis] = OPIS[n].split(' — ');
         const id = akordeony[ROZDZ_EFEKTU[pref]] ? ROZDZ_EFEKTU[pref] : 'refreny';
         wiersz('efekty', n, opis, ['graj', () => { kontekst(); A.resume(); window.Dzwieki.graj(n); }], do_(id, 'efekty'));
+        // tykanie odliczania ma własny suwak (mnożnik na wierzchu „błysku”), test gra cały błysk
+        if (n === 'blysk') wiersz('efekty', 'blysk-tyk', 'tykanie zegara (odliczanie)', ['graj', () => { kontekst(); A.resume(); window.Dzwieki.graj('blysk'); }], do_(id, 'efekty'));
       }
     }).catch(() => {});
     panel.addEventListener('click', async e => {
