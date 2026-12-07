@@ -1859,27 +1859,7 @@ article.is-shaken {
   }
 }
 
-/* ---------- Pasek postępu ---------- */
-
-/* W akcencie, jak oś bocznej nawigacji i pierścień przycisku trasy — trzy wskaźniki postępu,
-   jeden kolor. Neutralny #5e5a53 miał w ciemnym motywie 2,6:1 i przy 2 px znikał (autor). */
-.progress {
-  display: none;
-}
-
-.js .progress {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  height: 2px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  pointer-events: none;
-}
+/* Pasek postępu u góry usunięty (autor, 2026-12-07): postęp pokazują oś trasy i pierścień przycisku. */
 
 /* ---------- Mobile ---------- */
 
@@ -1920,7 +1900,6 @@ article.is-shaken {
   }
 
   body::after,
-  .progress,
   .profile-nav,
   .resume,
   .copy-bar,
@@ -2501,9 +2480,6 @@ html:not(.menu-open):not(.nad-zdjeciem) .topbar {
   color: var(--accent);
 }
 
-/* Pasek postępu czytania nad intro nic nie mówi — postęp niesie sama sekwencja */
-.nad-zdjeciem .progress { opacity: 0; }
-
 @media (max-width: 40em) {
   .tb-autor { letter-spacing: 0.1em; font-size: 10px; }
   .menu-in { padding-top: 88px; }
@@ -2976,12 +2952,6 @@ html.js.nav-on.przy-stopce .profile-nav { opacity: 0; visibility: hidden; }   /*
 
 /* Bez podpowiedzi przy ikonach paska (autor, 2026-11-20) — nazwy niosą aria-label */
 .topbar [data-tip]::after { content: none !important; }
-
-/* Pasek postępu chowa się, gdy widać górny pasek (autor, 2026-11-20): pasek wraca przy
-   przewijaniu w górę i nad intro — wtedy kreska tylko by się z nim dublowała. */
-.js .progress { transition: opacity 0.25s ease; }
-html:not(.tb-schowany) .progress,
-.menu-open .progress { opacity: 0; }
 
 /* Rozmiar tekstu dotyczy eseju, nie menu (autor, 2026-11-20: „w ustawieniach zmienia się tylko
    padding”). Pochodne stopnia pisma liczą się w :root, więc w panelu liczymy je od nowa ze

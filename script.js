@@ -11,7 +11,6 @@
   const TITLE = "Nie każdy, kto był na szczycie, jest alpinistą";
 
   const article = document.querySelector("article");
-  const bar = document.querySelector(".progress");
   const intro = document.getElementById("wstep");
   const sections = [intro, ...document.querySelectorAll(".chapter")].filter(Boolean);
   const links = new Map(
@@ -33,12 +32,6 @@
   function update() {
     queued = false;
     const vh = window.innerHeight;
-
-    // Postęp czytania: od początku do końca artykułu
-    const box = article.getBoundingClientRect();
-    const span = box.height - vh;
-    const progress = span > 0 ? Math.min(1, Math.max(0, -box.top / span)) : 1;
-    bar.style.transform = `scaleX(${progress})`;
 
     // Aktywny punkt trasy: ostatnia część, której początek minął górną trzecią ekranu
     let active = null;
