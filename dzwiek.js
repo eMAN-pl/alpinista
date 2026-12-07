@@ -92,6 +92,19 @@
   // Wstęp: zmęczony oddech, kiedy slajdy się skończyły i czytelnik stoi przy „Idę dalej / Zawracam”.
   // Raz na wczytanie strony i tylko, jeśli wybór jeszcze nie padł (autor, 2026-12-06).
   const ODDECH_WSTEPU = { n: E('oddech-wstep'), glos: .9, dal: [0, 0], tlumi: .6 };
+  // Partytura (2026-12-07): zamiast losowych reguł rozdział może mieć zapisany układ — każde
+  // zagranie z momentem od wejścia w rozdział (t), długością (d), odległością (dal) i głośnością.
+  // Układa ją autor w mikserze („scena”: losowanie, przeciąganie kafelków, przenoszenie dźwięków
+  // między rozdziałami). Robocze ustawienia leżą w localStorage i działają tylko lokalnie;
+  // zaakceptowane przepisujemy tu na stałe. Układ powtarza się co „okres” sekund.
+  //   PARTYTURY[id] = { okres: 360, lista: [...reguły jak w EPIZODY], partytura: [{n, t, d, dal, glos}] }
+  const PARTYTURY = {};
+  const KLUCZ_SCENY = 'alpinista:scena';
+  let SCENA = {};
+  try { if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) SCENA = JSON.parse(localStorage.getItem(KLUCZ_SCENY) || '{}'); } catch {}
+  const ustawienia = id => SCENA[id] || PARTYTURY[id] || null;
+  const epLista = id => ustawienia(id)?.lista || EPIZODY[id] || [];
+  const partytura = id => ustawienia(id)?.partytura || null;
   const MUZYKA_ROZDZIALU = { pilsko: 'pilsko', 'dolina-pieciu-stawow': 'dolina', 'kozi-wierch': 'kozi', mnich: 'mnich', marmolada: 'marmolada', everest: 'everest', 'babia-gora': 'babia-gora', rysy: 'rysy', 'gran-paradiso': 'gran-paradiso', grossglockner: 'grossglockner', skalka: 'skalka', 'mont-blanc': 'mont-blanc' };     // rozdział → utwór; wstęp dochodzi po wyborze
   const PRZENIK = 4, WEJSCIE = 2, WYJSCIE = 1.2;
 
@@ -251,7 +264,7 @@
     // następne tło dociąga się po chwili w tym samym rozdziale — przejście nie czeka na sieć
     clearTimeout(dociag);
     const dalej = nastepny(id);
-    sprzataj([n, dalej, ...(EPIZODY[id] || []).map(e => e.n), ...(oddechGra ? [ODDECH_WSTEPU.n] : [])].filter(Boolean));
+    sprzataj([n, dalej, ...epLista(id).map(e => e.n), ...(partytura(id) || []).map(z => z.n), ...(oddechGra ? [ODDECH_WSTEPU.n] : [])].filter(Boolean));
     // muzyka następnego rozdziału też dociąga się zawczasu (sam plik, bez dekodowania)
     const i = sekcje.findIndex(x => x.id === id), mDalej = muzykaWlaczona() ? MUZYKA_ROZDZIALU[sekcje[i + 1]?.id] : null;
     if ((dalej || mDalej) && !solo) dociag = setTimeout(() => { if (dalej) bufor(dalej).catch(() => {}); if (mDalej) muzPlik(mDalej).catch(() => {}); }, 6000);
@@ -299,7 +312,17 @@
   function epizodyDla(id) {
     if (id === epRozdzial) return;
     epStop(); epRozdzial = id; epGrane.clear();
-    for (const e of EPIZODY[id] || []) {
+    const p = partytura(id);
+    if (p) {                                   // zapisany układ: każde zagranie o swojej porze, w kółko co „okres”
+      const okres = ustawienia(id).okres || 360;
+      new Set(p.map(z => z.n)).forEach(n => bufor(n).catch(() => {}));
+      const cykl = () => { for (const z of p) epTimery.push(setTimeout(() => {
+          if (epRozdzial === id && wlaczone()) epizod(epLista(id).find(x => x.n === z.n) || {n: z.n}, z); }, 1000*z.t));
+        epTimery.push(setTimeout(cykl, 1000*okres)); };
+      cykl();
+    }
+    for (const e of epLista(id)) {
+      if (p && !e.przy) continue;              // przy partyturze zegar nie losuje; akapity działają dalej
       bufor(e.n).catch(() => {});
       if (e.przy) continue;                    // te gra akapit, nie zegar
       const kolejny = pierwszy => epTimery.push(setTimeout(() => {
@@ -322,20 +345,21 @@
       if (r.top > innerHeight*.15 && r.bottom < innerHeight*.9) { oddechByl = oddechGra = true;
         epizod(ODDECH_WSTEPU).finally(() => { oddechGra = false; }); }
     }
-    for (const e of EPIZODY[epRozdzial] || []) {
+    for (const e of epLista(epRozdzial)) {
       if (!e.przy || e.bylo) continue;
-      if (!epAkapity.has(e)) epAkapity.set(e, akapit(epRozdzial, e.przy));
+      if (!epAkapity.has(e)) epAkapity.set(e, akapit(epRozdzial, e.przy instanceof RegExp ? e.przy : new RegExp(e.przy)))   // z partytury przychodzi tekst;
       const p = epAkapity.get(e); if (!p) continue;
       const r = p.getBoundingClientRect();
       if (r.top < innerHeight*.6 && r.bottom > innerHeight*.15) { e.bylo = true; epizod(e); }
     }
   }
-  async function epizod(e) {
+  // z — jedno zagranie z partytury: {d, dal, glos}; bez z wszystko losowane z reguł
+  async function epizod(e, z = null) {
     let b; try { b = await bufor(e.n); } catch { return; }
-    const caly = !e.dl, d = caly ? b.do - b.od : Math.min(los(e.dl), b.do - b.od);
+    const caly = !e.dl && !z?.d, d = caly ? b.do - b.od : Math.min(z?.d ?? los(e.dl), b.do - b.od);
     const od = caly ? b.od : b.od + Math.random()*Math.max(0, b.do - b.od - d), t = A.currentTime + .05;
-    const [d0, d1] = e.dal || [0, 1], dal = d0 + Math.random()*(d1 - d0);
-    const v = poziomTla(e.n)*(e.glos ?? 1)*(1 - .55*dal);
+    const [d0, d1] = e.dal || [0, 1], dal = z?.dal ?? d0 + Math.random()*(d1 - d0);
+    const v = poziomTla(e.n)*(z?.glos ?? e.glos ?? 1)*(1 - .55*dal);
     const s = A.createBufferSource(), lp = A.createBiquadFilter(), g = A.createGain();
     s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 12000 - 9500*dal;    // dalej = głuszej
     s.connect(lp).connect(g);
@@ -533,6 +557,10 @@
     // Narzędzie leży w robocze/ (zostaje lokalnie, jak cały mikser) — tu tylko dostęp do danych.
     window.__dzwiekScena = { EPIZODY, ODDECH_WSTEPU, TLA, NAZWY, MUZYKA, MUZYKA_ROZDZIALU, LUFS, ODDECH, poziomTla, poziomMuzyki,
       bufor, muzBufor, sekcje, rozdzial, epizod, panel, kontekst: () => { kontekst(); A.resume(); },
+      // partytury: odczyt i zapis roboczych ustawień sceny (localStorage), restart epizodów rozdziału
+      scena: () => SCENA, PARTYTURY, epLista, partytura, ustawienia,
+      ustawScene: nowa => { SCENA = nowa; try { localStorage.setItem(KLUCZ_SCENY, JSON.stringify(SCENA)); } catch {}
+        epStop(); epRozdzial = null; if (A) epizodyDla(wlaczone() && !solo ? rozdzial() : null); },
       // punkty podsłuchu dla wskaźników (robocze/mikser-wskazniki.js)
       podsluch: () => { kontekst(); return { A, tlo: tor.busTlo, ep: tor.busEp, grupaTla, muz: [tor.komp, tor.pog], wyjscie: tor.limit,
         efekty: window.Dzwieki?.wyjscie?.() || null }; } };
