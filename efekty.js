@@ -1032,11 +1032,14 @@
 
     /* Wydłużone (autor, 2026-12-07): pasy migawki zostają zamknięte, aż w nagraniu (camera.mp3,
        dzwieki-efektow.js) padnie drugi trzask, i dopiero wtedy się otwierają z błyskiem lampy.
-       Z = o ile dłużej trzyma zamknięta migawka; wszystko po otwarciu przesuwa się o Z. */
-    cyk: { dur: 1730, lastFlash: -1e9,
+       Z = o ile dłużej trzyma zamknięta migawka; wszystko po otwarciu przesuwa się o Z.
+       Najpierw ramka (autor, 2026-12-07): celownik pojawia się i stoi przez P, zanim migawka
+       zacznie się zamykać, a cyk w dźwięku rusza dopiero z zamykaniem (start dźwięku też + P). */
+    cyk: { dur: 2030, lastFlash: -1e9,
       init(s){ s.flash = s.start - this.lastFlash > 1200; if (s.flash) this.lastFlash = s.start; },
       draw(c, s, p, t, dt, M){
-        const Z = 230, ms0 = p*1730, fg = v('--fg-rgb');
+        const Z = 230, P = 300, msP = p*2030, fg = v('--fg-rgb');
+        const ms0 = msP < 200 ? msP : msP < 200 + P ? 200 : msP - P;   // ramka stoi o P dłużej przed migawką
         // czas obrazu: do zamknięcia (300 ms) bez zmian, pełna ciemność 300–330 rozciągnięta o Z, dalej jak dawniej
         const ms = ms0 < 300 ? ms0 : ms0 < 330 + Z ? 300 + (ms0 - 300)*(30/(30 + Z)) : ms0 - Z;
         if (ms < 330) {

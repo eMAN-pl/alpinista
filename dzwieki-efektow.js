@@ -568,12 +568,13 @@
     // z czarnymi pasami w efekty.js (od 230 ms), drugi trzask przy ich otwieraniu. Szczyt −7,3 dBFS,
     // głośność .8. Bez nagrania gra dawny syntetyczny „cyk~”.
     cyk(o, t) {
-      // wolniej o 10% (autor: „ciut dłużej”): 0,46 s, trochę niżej, jak większy aparat; drugi trzask
-      // pada wtedy ok. 0,57 s po kliknięciu — tyle trzyma zamknięta migawka w efekty.js (cyk, Z = 230)
+      // wolniej o 10% (autor: „ciut dłużej”): 0,46 s, trochę niżej, jak większy aparat. Start 0,49 s po
+      // kliknięciu: najpierw na ekranie stoi ramka celownika (efekty.js, cyk, P = 300), potem zamknięcie
+      // (od 530 ms) z pierwszym trzaskiem; drugi trzask ok. 0,87 s, gdy migawka się otwiera (860–1010 ms)
       probka('camera').then(b => { const s = A.createBufferSource(), g = gain(.8);
-        s.buffer = b; s.playbackRate.value = .9; s.connect(g).connect(o); s.start(Math.max(t + .19, A.currentTime + .005)); })
+        s.buffer = b; s.playbackRate.value = .9; s.connect(g).connect(o); s.start(Math.max(t + .49, A.currentTime + .005)); })
         .catch(() => S['cyk~'](o, t));
-      return 1.4;
+      return 1.7;
     },
     'cyk~'(o, t) {                                 // aparat z lampą: suchy, jasny, z bliska — bez pisku ładowania
       // lampa błyska najwyżej raz na 1,2 s — tak jak w efekcie; przy szybkim klikaniu zostaje sama migawka
