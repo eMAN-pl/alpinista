@@ -527,12 +527,16 @@
       pokaz(); wiersze.push(pokaz); lista.append(w);
     }
     const naglowek = t => { const h = document.createElement('h3'); h.textContent = t; lista.append(h); };
+    // Scena rozdziału (autor, 2026-12-07): oś czasu tła, muzyki i epizodów z głośnością z miksera.
+    // Narzędzie leży w robocze/ (zostaje lokalnie, jak cały mikser) — tu tylko dostęp do danych.
+    window.__dzwiekScena = { EPIZODY, ODDECH_WSTEPU, TLA, NAZWY, MUZYKA, MUZYKA_ROZDZIALU, LUFS, ODDECH, poziomTla, poziomMuzyki,
+      bufor, muzBufor, sekcje, rozdzial, epizod, panel, kontekst: () => { kontekst(); A.resume(); } };
+    { const s = document.createElement('script'); s.src = `${BAZA}robocze/mikser-scena.js?${Date.now()}`; document.head.append(s); }
     naglowek('Grupy');
     wiersz('grupy', 'tla', 'Tła rozdziałów');
     wiersz('grupy', 'wstep', 'Whoosh wstępu');
     wiersz('grupy', 'efekty', 'Dźwięki efektów');
     wiersz('grupy', 'muzyka', 'Muzyka');
-    naglowek('Tła');
     naglowek('Epizody (co jakiś czas pod tłem)');
     const juz = new Set();
     for (const [id, lista] of [['wstep', [ODDECH_WSTEPU]], ...Object.entries(EPIZODY)]) for (const e of lista) {
@@ -540,6 +544,7 @@
       const gdzie = Object.entries(EPIZODY).filter(([, l]) => l.some(x => x.n === e.n)).map(([i]) => sekcje.find(x => x.id === i)?.dataset.nazwa || i);
       wiersz('tla', e.n, `${(gdzie.length ? gdzie : ['Wstęp']).join(', ')} — ${e.n.replace('epizody/', '')}`,
         ['test', () => { kontekst(); A.resume(); epizod(e); }]); }
+    naglowek('Tła');
     for (const n of Object.keys(NAZWY)) wiersz('tla', n, NAZWY[n], ['słuchaj', b => {
       kontekst(); A.resume();
       solo = solo === n ? null : n;
@@ -567,6 +572,7 @@
       dwa: 'Mont Blanc — dwa świetliki', choinka: 'Mont Blanc — choinka', oczami: 'Mont Blanc — jego oczami', kamienie: 'Mont Blanc — kamienie',
       bidon: 'Mont Blanc — bidon', cyk: 'refren — cyk', klik: 'refren — klik', wtf: 'refren — WTF', 'wtf-stary': 'refren — WTF (Orla Perć)',
     };
+    window.__dzwiekScena.OPIS = OPIS;
     efekty().then(() => {
       window.Dzwieki?.ustaw(MIX);
       naglowek('Efekty');
