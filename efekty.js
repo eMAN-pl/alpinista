@@ -1470,7 +1470,7 @@
   /* ---------- Enter na końcu fragmentu: „Masz absolutną rację.” generuje się ----------
      „Może zabrakło testu na człowieczeństwo? Klik. Enter. Masz absolutną rację.” — drugie Enter
      nie otwiera rozmowy, tylko wysyła prompt: odpowiedź znika i wraca tak, jak pisze model —
-     kropki „pisze…”, potem tekst kawałkami z kursorem, na końcu przebiega po nim połysk.
+     kropki „pisze…”, potem tekst kawałkami z kursorem.
      Przed pierwszym Enter odpowiedzi nie widać (autor, 2026-12-07; wcześniej stała w tekście):
      ukrywa ją style.css, a tutaj dostaje klasę „odkryte” i zostaje już widoczna. */
   let odpRun = null;
@@ -1486,8 +1486,9 @@
       em.innerHTML = ''; em.append(tekst.slice(0, i)); const k = document.createElement('span'); k.className = 'gen-kursor'; k.setAttribute('aria-hidden', 'true'); em.append(k); };
     while (i < tekst.length) { const t0 = tm; at(t0, krok); tm += 45 + R()*90; i += 2; }
     i = 0;
-    at(tm + 80, () => { em.textContent = tekst; em.classList.add('gen-blysk'); });
-    at(tm + 1500, stopOdp);
+    // bez połysku po wygenerowaniu (autor, 2026-12-07: czerwony gradient przez tekst był zbędny)
+    at(tm + 80, () => { em.textContent = tekst; });
+    at(tm + 300, stopOdp);
   }
 
   function enter(btn){
