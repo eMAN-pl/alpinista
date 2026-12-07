@@ -12,7 +12,7 @@
   addEventListener('dzwiek:korekta', e => { if (prezencja) prezencja.gain.setTargetAtTime(e.detail?.on ? 2.5 : 0, prezencja.context.currentTime, .05); });
   const BAZA = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
   // nagrania (assets/audio/efekty/): pobierane przy pierwszym włączeniu dźwięków, dekodowane raz
-  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch.mp3', tykanie: 'tykanie.mp3'}, probki = {};
+  const PROBKI = {grzmot: 'grzmot.mp3', glitch: 'glitch.mp3', tykanie: 'tykanie.mp3', message1: 'message1.mp3', message2: 'message2.mp3'}, probki = {};
   function probka(n) {
     if (!probki[n]) probki[n] = fetch(`${BAZA}assets/audio/efekty/${PROBKI[n]}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -201,6 +201,18 @@
     const d = b.getChannelData(0), sr = b.sampleRate, out = []; let ost = -1;
     for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > .05 && (ost < 0 || i - ost > .5*sr)) { out.push(i/sr); ost = i; }
     tykCache.set(b, out); return out;
+  }
+  // Czat w Pilsku (autor, 2026-12-07): dymki brzmią jak powiadomienia z komunikatora. Dziecko ma
+  // jaśniejsze message2, tata łagodniejsze message1. Oba nagrania zaczynają się po ok. 80 ms ciszy,
+  // więc gramy od 70 ms, żeby dźwięk padł razem z dymkiem. Szczyty wyrównane do ok. −20 dBFS
+  // (pliki mają −3,4 i −6,9). Bez nagrania zostają dawne syntetyczne tony.
+  function wiadomosc(o, t, dziecko) {
+    const syntez = () => dziecko ? (ton(o, t, {f: 1046, dur: .1, vol: .07}), ton(o, t + .06, {f: 1318, dur: .12, vol: .06}))
+                                 : ton(o, t, {f: 659, dur: .14, vol: .07});
+    probka(dziecko ? 'message2' : 'message1').then(b => {
+      const s = A.createBufferSource(), g = gain(dziecko ? .15 : .22); s.buffer = b; s.connect(g).connect(o);
+      s.start(Math.max(t, A.currentTime + .005), .07);
+    }).catch(syntez);
   }
   function blyskIle(btn) {
     const n = btn.closest('.line');                 // zapalnikiem jest linijka z liczeniem
@@ -677,8 +689,7 @@
         if (n.classList.contains('dymek')) {
           const o = szyna(n.classList.contains('dziecko') ? -.25 : .25, .15, poziom('dlugo')).in;
           if (n.querySelector('.pisze')) [0, .18, .36].forEach(x => uderz(o, t + .2 + x, {f: 1800, q: 3, dur: .01, vol: .05}));
-          else n.classList.contains('dziecko') ? (ton(o, t, {f: 1046, dur: .1, vol: .07}), ton(o, t + .06, {f: 1318, dur: .12, vol: .06}))
-                                               : ton(o, t, {f: 659, dur: .14, vol: .07});
+          else wiadomosc(o, t, n.classList.contains('dziecko'));
         }
         if (n.classList.contains('msg')) { const o = szyna(n.classList.contains('me') ? .3 : (R() - .5)*.8, .1, poziom('enter')).in;
           ton(o, t, {f: n.classList.contains('me') ? 880 : 520 + R()*300, dur: .07, vol: .045}); }
@@ -791,8 +802,7 @@
       wlaczony = true; A.resume();
       const el = atrapaEl().firstChild, t = A.currentTime + .03;
       if (name === 'dlugo') { const o = szyna(0, .15, poziom('dlugo')).in;
-        [[1, 'd'], [2.2, 't'], [3.4, 'd'], [4.6, 't']].forEach(([x, k]) => k === 'd'
-          ? (ton(o, t + x, {f: 1046, dur: .1, vol: .07}), ton(o, t + x + .06, {f: 1318, dur: .12, vol: .06})) : ton(o, t + x, {f: 659, dur: .14, vol: .07}));
+        [[1, 'd'], [2.2, 't'], [3.4, 'd'], [4.6, 't']].forEach(([x, k]) => wiadomosc(o, t + x, k === 'd'));
         [0, .18, .36].forEach(x => uderz(o, t + 6 + x, {f: 1800, q: 3, dur: .01, vol: .05})); return; }
       if (name === 'test') { const o = szyna(0, .15, poziom('test')).in; ton(o, t, {f: 1200, dur: .05, vol: .04});
         for (let x = 0; x < 1.55; x += .11) uderz(o, t + .6 + x, {f: 2400, q: 5, dur: .006, vol: .04});
