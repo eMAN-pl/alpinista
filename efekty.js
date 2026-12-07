@@ -1030,10 +1030,15 @@
         c.stroke();
       }},
 
-    cyk: { dur: 1500, lastFlash: -1e9,
+    /* Wydłużone (autor, 2026-12-07): pasy migawki zostają zamknięte, aż w nagraniu (camera.mp3,
+       dzwieki-efektow.js) padnie drugi trzask, i dopiero wtedy się otwierają z błyskiem lampy.
+       Z = o ile dłużej trzyma zamknięta migawka; wszystko po otwarciu przesuwa się o Z. */
+    cyk: { dur: 1730, lastFlash: -1e9,
       init(s){ s.flash = s.start - this.lastFlash > 1200; if (s.flash) this.lastFlash = s.start; },
       draw(c, s, p, t, dt, M){
-        const ms = p*1500, fg = v('--fg-rgb');
+        const Z = 230, ms0 = p*1730, fg = v('--fg-rgb');
+        // czas obrazu: do zamknięcia (300 ms) bez zmian, pełna ciemność 300–330 rozciągnięta o Z, dalej jak dawniej
+        const ms = ms0 < 300 ? ms0 : ms0 < 330 + Z ? 300 + (ms0 - 300)*(30/(30 + Z)) : ms0 - Z;
         if (ms < 330) {
           const a = smooth(ms/110), m = 28, L = 34;
           c.strokeStyle = `rgba(${fg},${(.85*a).toFixed(3)})`; c.lineWidth = 2; c.beginPath();
