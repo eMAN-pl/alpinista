@@ -2615,7 +2615,7 @@ html:not(.menu-open):not(.nad-zdjeciem) .topbar {
 
 .autor-blok {
   max-width: var(--measure);
-  margin: 72px auto 0;   /* podpis zaraz pod ostatnim zdaniem, przypisy pod nim (autor, 2026-12-06) */
+  margin: var(--sp-break) auto 0;   /* podpis zaraz pod ostatnim zdaniem, przypisy pod nim (autor, 2026-12-06); odstęp jak koniec rozdziału — jeden standard (2026-12-08, było 72px) */
 }
 
 .koniec {
@@ -3004,4 +3004,31 @@ html.js.nav-on.przy-stopce .profile-nav { opacity: 0; visibility: hidden; }   /*
     top: 10px;
     right: calc(29px + var(--menu-sb, 0px));
   }
+}
+
+/* Głośnik daje o sobie znać po wejściu (autor, 2026-12-07; script.js): dwa delikatne pulsy
+   ikony, kolor bez zmian. Przy każdym od ikony odpływa cienka obwódka w kolorze akcentu:
+   rośnie i gaśnie, jak krąg na wodzie (bez rozmycia — autor). Raz na wizytę. */
+.music-toggle.zaprasza { animation: glosnik-puls 2.4s ease-in-out; }
+.music-toggle.zaprasza::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: glosnik-fala 1.2s cubic-bezier(.2, .6, .3, 1) 2;
+}
+@keyframes glosnik-puls {
+  0%, 50%, 100% { transform: scale(1); }
+  20%, 70% { transform: scale(1.12); }
+}
+@keyframes glosnik-fala {
+  0% { transform: scale(1); opacity: .65; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-toggle.zaprasza { animation: none; }
+  .music-toggle.zaprasza::before { content: none; }
 }

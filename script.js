@@ -1009,7 +1009,9 @@
     b.innerHTML = `<b></b><span></span>`;
     b.querySelector("b").textContent = d.nazwa;
     b.querySelector("span").textContent = d.opis;
-    b.addEventListener("click", () => { pokazWybor(false); ostatnie = { ...d.stan }; ustawAudio(d.stan); glosnik.focus(); });
+    // Fokus wraca na głośnik tylko przy klawiaturze (detail 0). Po kliknięciu myszą głośnik trzymał fokus
+    // i każdy późniejszy klawisz (np. F11 — pełny ekran) zapalał mu obwódkę fokusu na stałe (autor, 2026-12-08).
+    b.addEventListener("click", (e) => { pokazWybor(false); ostatnie = { ...d.stan }; ustawAudio(d.stan); if (!e.detail) glosnik.focus(); });
     b.dataset.muzyka = String(d.stan.muzyka);
     wyborGlosnika.append(b);
     return b;
@@ -1037,6 +1039,7 @@
     if (audio.muzyka || audio.dzwieki) {
       ostatnie = { ...audio };
       ustawAudio({ muzyka: false, dzwieki: false });
+      if (event.detail) glosnik.blur();   // myszą: bez fokusu, jak wyżej
     } else pokazWybor(wyborGlosnika.hidden);
   });
   document.addEventListener("click", (event) => {
@@ -1067,6 +1070,26 @@
     grupaOpcji("Do plecaka"),
   );
   odswiezAudio();
+
+  // Głośnik daje o sobie znać (autor, 2026-12-07): chwilę po wejściu ikona dwa razy delikatnie
+  // się powiększa, a wokół niej rozchodzi się cienka obwódka w kolorze akcentu. Raz na wizytę
+  // (sessionStorage — przejście do następnego rozdziału go nie powtarza) i nigdy więcej po
+  // pierwszym kliknięciu w głośnik. Przy ograniczonym ruchu zostaje tylko zmiana koloru.
+  // Lokalnie ?glosnik pokazuje go mimo zapamiętania.
+  (() => {
+    const ZNANY = "alpinista:glosnik-znany";
+    glosnik.addEventListener("click", () => { glosnik.classList.remove("zaprasza"); try { localStorage.setItem(ZNANY, "1"); } catch { /* bez pamięci */ } });
+    let pokaz = true;
+    try { pokaz = localStorage.getItem(ZNANY) !== "1" && sessionStorage.getItem(ZNANY) !== "1"; } catch { /* jw. */ }
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new URLSearchParams(location.search).has("glosnik")) pokaz = true;
+    if (!pokaz) return;
+    try { sessionStorage.setItem(ZNANY, "1"); } catch { /* jw. */ }
+    setTimeout(() => {
+      if (audio.muzyka || audio.dzwieki) return;
+      glosnik.classList.add("zaprasza");
+      glosnik.addEventListener("animationend", (e) => { if (!e.pseudoElement) glosnik.classList.remove("zaprasza"); });
+    }, 1800);
+  })();
 
   // --- Druk i PDF: szkice ładują się dopiero przy przewijaniu — przed drukiem wszystkie ---
   addEventListener("beforeprint", () => {

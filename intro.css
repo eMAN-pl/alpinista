@@ -57,7 +57,7 @@
   color: var(--stage-accent);
 }
 
-/* smugi chmur nad tytułem: stała szerokość kafla, żeby na szerokich ekranach nie robiły się długie pasy */
+/* smugi chmur nad tytułem (2026-12-07: ×2 szybciej, było 80 s / 52 s): stała szerokość kafla, żeby na szerokich ekranach nie robiły się długie pasy */
 .we-wisps {
   --tile: 1300px;
   position: absolute; left: 0; right: 0; bottom: -14vh; height: 56vh;
@@ -66,10 +66,10 @@
 .we-wisps i {
   position: absolute; left: 0; top: 0; width: calc(100% + var(--tile)); height: 100%;
   background-repeat: repeat-x; background-size: var(--tile) 100%;
-  animation: we-drift 80s linear infinite; will-change: transform;
+  animation: we-drift 40s linear infinite; will-change: transform;
 }
 .we-wisps .w1 { background-image: url(assets/web/intro/wisp1.webp); }
-.we-wisps .w2 { background-image: url(assets/web/intro/wisp2.webp); top: 18%; height: 76%; animation-duration: 52s; opacity: .85; }
+.we-wisps .w2 { background-image: url(assets/web/intro/wisp2.webp); top: 18%; height: 76%; animation-duration: 26s; opacity: .85; }
 @keyframes we-drift { to { transform: translate3d(calc(-1 * var(--tile)), 0, 0); } }
 
 /* Cytaty: szeryf tekstu, bez kursywy, wszystkie jednego stopnia; etykieta monospace jak metryczka */

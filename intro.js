@@ -13,6 +13,13 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ramp = (p, a, b) => clamp((p - a) / (b - a));
+  const TEMPO_MGLY = 2.2;   // chmury na slajdach płyną szybciej (autor, 2026-12-07; było 1, ×1,4 było niewidoczne)
+  // Wzór mgły skaluje się z wysokością okna, więc w pikselach płynęła tym wolniej, im niższe okno
+  // (px/s ≈ 0,03 × tempo × wysokość): na dużym monitorze dobrze, na połowie prawie stała (autor,
+  // 2026-12-08). Poniżej 1440 px wysokości przyspieszamy ją, żeby szła tyle samo pikseli na
+  // sekundę co na 1440 px — najwyżej ×2,5.
+  const MGLA_WYS = 1440;
+  let tempoEkranu = 1, tMgly = 0;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const lerp = (a, b, t) => a + (b - a) * t;
   const hex = h => { h = h.trim(); if (h.length === 4) h = '#' + [...h.slice(1)].map(c => c + c).join('');
@@ -95,12 +102,17 @@
     const sc = Math.min(.6, 640 / stage.clientWidth);
     canvas.width = Math.round(stage.clientWidth * sc); canvas.height = Math.round(stage.clientHeight * sc);
     gl.viewport(0, 0, canvas.width, canvas.height);
+    tempoEkranu = Math.min(2.5, Math.max(1, MGLA_WYS / stage.clientHeight));
   }
 
   // --- stan mgły w funkcji postępu ---
   // Start slajdu I łagodniej niż w spec (d .36, bias .46, pas .2 na .44): na zdjęciu jest już
   // prawdziwe morze chmur, a mgła z kodu sięgała do połowy iglic i je dublowała (autor).
-  const START = { d: .26, bias: .36, band: .14, bandY: .34 };
+  // 2026-12-08: autor — „za gęsto” na pierwszym slajdzie. Mgła z kodu i smugi rzadsze (d .26 → .18,
+  // smugi .34 → .22). Lokalnie ?chmury=dawne pokazuje poprzednie wartości do porównania.
+  const DAWNE = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new URLSearchParams(location.search).get('chmury') === 'dawne';
+  const START = { d: DAWNE ? .26 : .18, bias: .36, band: .14, bandY: .34 };
+  const SMUGI = DAWNE ? .34 : .22;
   function fogAt(p) {
     const up1 = ease(ramp(p, .06, .24)), clrK = ease(ramp(p, .27, .35)), up2 = ease(ramp(p, .44, .51)),
           clrL = ease(ramp(p, .61, .69)),
@@ -141,7 +153,7 @@
 
     if (reduce) {   // bez ruchu: proste przełączanie, bez błysków
       sD.style.opacity = k === 0 ? 1 : 0; sK.style.opacity = k === 1 ? 1 : 0; sL.style.opacity = k === 2 && p < .9 ? 1 : 0;
-      title.style.opacity = p < .08 ? 1 : 0; wisps.style.opacity = p < .08 ? .34 : 0;
+      title.style.opacity = p < .08 ? 1 : 0; wisps.style.opacity = p < .08 ? SMUGI : 0;
       bZ.style.opacity = (p > .33 && p < .45) ? 1 : 0; bH.style.opacity = (p > .47 && p < .59) ? 1 : 0; bV.style.opacity = (p > .7 && p < .82) ? 1 : 0;
       hint.style.opacity = p < .03 ? 1 : 0;
       fallback.style.opacity = p >= .9 ? 1 : 0; return;
@@ -171,7 +183,7 @@
     // teksty
     const tt = ease(ramp(p, .015, .1));
     title.style.opacity = 1 - tt; title.style.transform = `translate3d(0,${-tt * 10}vh,0)`;
-    wisps.style.opacity = ((1 - ramp(p, .06, .2)) * .34).toFixed(3);
+    wisps.style.opacity = ((1 - ramp(p, .06, .2)) * SMUGI).toFixed(3);
     wisps.style.transform = `translate3d(0,${-dsc * 8}vh,0)`;
     hint.style.opacity = 1 - ramp(p, 0, .03); hint.style.display = p > .9 ? 'none' : '';
     hint.style.pointerEvents = p > .02 ? 'none' : '';     // zgaszony podpis nie łapie kliknięć (ma odnośnik „czytaj dalej”)
@@ -205,7 +217,7 @@
 
     if (useGL) {
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(U.t, time / 1000); gl.uniform1f(U.dens, f.d); gl.uniform1f(U.drift, -p * 4.4);
+      tMgly += dt * TEMPO_MGLY * tempoEkranu; gl.uniform1f(U.t, tMgly); gl.uniform1f(U.dens, f.d); gl.uniform1f(U.drift, -p * 4.4);
       gl.uniform1f(U.bias, f.bias); gl.uniform1f(U.vari, f.vari); gl.uniform1f(U.band, f.band);
       gl.uniform1f(U.bandY, START.bandY); gl.uniform1f(U.shade, f.shade); gl.uniform1f(U.aspect, canvas.width / canvas.height);
       gl.uniform3fv(U.c, f.col); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
