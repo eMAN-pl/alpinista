@@ -31,9 +31,9 @@
   // 2026-12-07: wpisane pierwsze ustawienia autora z miksera (wstęp–Mnich): tła ×1,3, whoosh ×1,1, muzyka ×0,5,
   // kroki-snieg ×1,05 (z .8), serce ×1,2, karabinek ×1,1, sprzęt ×1,15, Sommerso ×0,9. Efekty: dzwieki-efektow.js.
   const POZIOMY = { grupy: { tla: 1.3, wstep: 1.1, muzyka: .5 },
-    tla: { pilsko: .81, 'tatry-zamiec': .9, marmolada: .9, 'gran-paradiso': 1.1, 'kroki-snieg': .84, 'epizody/serce': 1.4, 'epizody/karabinek': 1.1, 'epizody/sprzet': 1.15, 'epizody/maska': 1.2, 'epizody/oddech-wstep': .3 },
+    tla: { pilsko: .81, 'tatry-zamiec': .9, marmolada: .9, rysy: .85, 'gran-paradiso': 1.1, 'kroki-snieg': .84, 'epizody/serce': 1.4, 'epizody/karabinek': 1.1, 'epizody/sprzet': 1.15, 'epizody/maska': 1.2, 'epizody/oddech-wstep': .3 },
     wstep: { whoosh: 1 }, muzyka: { wybor: .9,   // utwory rozdziałów po ×0,75 (autor, 2026-12-08; Pilsko było .95)
-      pilsko: .75, dolina: .75, kozi: .75, mnich: .75, marmolada: .75, everest: .75, 'babia-gora': .75, rysy: .75,
+      pilsko: .75, dolina: .75, kozi: .75, mnich: .75, marmolada: .75, everest: .75, 'babia-gora': .85, rysy: .75,
       'gran-paradiso': .75, grossglockner: .75, skalka: .75, 'mont-blanc': .75 } };
   const GLOS_TLA = .8, GLOS_WHOOSH = .45, GLOS_MUZYKI = .3;    // muzyka to delikatne tło pod resztą dźwięków (autor, 2026-11-16)
   // Muzyka rozdziału (autor, 2026-11-16): cały utwór w pętli, dopóki czytelnik jest w swoim
