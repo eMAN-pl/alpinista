@@ -609,9 +609,24 @@
   menuTlo.addEventListener("click", () => setMenu(false));
   menu?.before(menuTlo);
   // Wysokościomierz gaśnie, gdy na ekranie jest pożegnanie (style.css, .przy-stopce)
+  // „Pobierz” i „Kontakt” w pożegnaniu (<details>): otwarty jest najwyżej jeden, klik obok lub Esc zamyka.
+  const stopkaMenu = [...document.querySelectorAll(".stopka-menu")];
+  stopkaMenu.forEach((d) => d.addEventListener("toggle", () => {
+    if (d.open) stopkaMenu.forEach((x) => { if (x !== d) x.open = false; });
+  }));
+  document.addEventListener("click", (e) => stopkaMenu.forEach((d) => { if (d.open && !d.contains(e.target)) d.open = false; }));
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const d = stopkaMenu.find((x) => x.open);
+    if (d) { d.open = false; d.querySelector("summary").focus(); }
+  });
+
   const pozegnanie = document.querySelector(".pozegnanie");
   if (pozegnanie && "IntersectionObserver" in window) {
-    new IntersectionObserver(([w]) => document.documentElement.classList.toggle("przy-stopce", w.isIntersecting))
+    // Spis znika od pożegnania do samego dołu — także pod nim, przy Źródłach i stopce.
+    // Wcześniej liczyło się tylko „pożegnanie na ekranie”, więc po jego minięciu spis wracał (autor, 2026-12-08).
+    new IntersectionObserver(([w]) => document.documentElement.classList.toggle("przy-stopce",
+      w.isIntersecting || w.boundingClientRect.top < 0))
       .observe(pozegnanie);
   }
   // gradient przy górnej krawędzi panelu tylko po przewinięciu — nad niczym nie zasłania treści

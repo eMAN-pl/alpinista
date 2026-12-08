@@ -1522,14 +1522,14 @@ article.is-shaken {
 .author {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
 }
 
 /* Zdjęcie schodzi do tonacji strony — kolorowa fotografia rozbijałaby monochromatyczny układ */
 .author img {
   display: block;
-  width: 76px;
-  height: 76px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   object-fit: cover;
   filter: grayscale(1) contrast(1.04) sepia(0.22);
@@ -1539,15 +1539,18 @@ article.is-shaken {
   margin: 0 !important;
 }
 
+/* Nazwisko i linijka w rozmiarze tekstu (autor, 2026-12-08; były 1.45em i 1.15em) */
 .author-name {
   font-family: var(--serif);
-  font-size: 1.45em;
-  line-height: 1.2;
+  font-size: 1em;
+  line-height: 1.4;
   color: var(--text-strong);
 }
 
 .author-line {
-  font-size: 1.15em;
+  font-size: 1em;
+  line-height: 1.4;
+  font-style: italic;
   color: var(--text-quiet);
 }
 
@@ -2615,7 +2618,7 @@ html:not(.menu-open):not(.nad-zdjeciem) .topbar {
 
 .autor-blok {
   max-width: var(--measure);
-  margin: var(--sp-break) auto 0;   /* podpis zaraz pod ostatnim zdaniem, przypisy pod nim (autor, 2026-12-06); odstęp jak koniec rozdziału — jeden standard (2026-12-08, było 72px) */
+  margin: var(--sp-scene) auto 0;   /* podpis kursywą zaraz pod ostatnim zdaniem, przypis pod nim (autor, 2026-12-08) */
 }
 
 .koniec {
@@ -2864,14 +2867,26 @@ html.js.nav-on.przy-stopce .profile-nav { opacity: 0; visibility: hidden; }   /*
 .pozegnanie {
   position: relative;
   z-index: 2;
+  box-sizing: border-box;
+  max-width: var(--measure);
+  margin: 0 auto;
+  /* Ramka wokół całego pożegnania (autor, 2026-12-08) */
+  padding: clamp(28px, 5vw, 48px) clamp(20px, 4vw, 40px);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
   color: var(--text-quiet);
 }
 
+/* Ramka bliżej przypisu i Źródeł: połowa odstępu rozdziału nad i pod nią (autor, 2026-12-08) */
+.koniec { margin-top: var(--sp-break); }
+.pozegnanie + .zrodla { margin-top: var(--sp-break); }
+
+/* „Dziękuję za wspólną drogę” w rozmiarze tekstu eseju (autor, 2026-12-08; był mały mono) */
 .stopka-dzieki {
   margin: 0;
-  font: 12px/1.4 var(--mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-family: var(--serif);
+  color: var(--text);
 }
 
 .stopka-haslo {
@@ -2882,7 +2897,86 @@ html.js.nav-on.przy-stopce .profile-nav { opacity: 0; visibility: hidden; }   /*
   color: var(--text-strong);
 }
 
-.stopka-pliki { justify-content: center; }
+.stopka-przyciski {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.stopka-menu { position: relative; }
+.pozegnanie:has(.stopka-menu[open]) { z-index: 30; }   /* otwarta lista nad wszystkim niżej */
+
+/* Przyciski primary: czerwone, wersalikami (autor, 2026-12-08) */
+.stopka-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  list-style: none;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.2s, border-color 0.2s;
+}
+.stopka-menu > summary::-webkit-details-marker { display: none; }
+.stopka-menu > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.stopka-menu[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.stopka-menu > summary:hover,
+.stopka-menu > summary:focus-visible { filter: brightness(1.1); transform: translateY(-1px); }
+
+.stopka-lista {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  /* Lista leży NAD ramką, a nie w niej: jaśniejsza powierzchnia i wyraźny cień, żeby krawędź
+     ramki pod nią nie mieszała się z listą (autor, 2026-12-08) */
+  background: color-mix(in srgb, var(--text) 7%, var(--bg));
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25), 0 22px 48px rgb(0 0 0 / 0.45);
+  transform: translateX(-50%);
+  animation: wybor-in 0.18s ease-out;
+  text-align: left;
+}
+.stopka-lista a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.stopka-lista a b { font: 500 13px/1.2 var(--mono); letter-spacing: 0.04em; }
+.stopka-lista a span { font: 11px/1.2 var(--mono); color: var(--text-quiet); }
+.stopka-lista a:hover,
+.stopka-lista a:focus-visible { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--accent); outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stopka-menu > summary, .stopka-menu > summary::after { transition: none; }
+  .stopka-lista { animation: none; }
+}
 
 .stopka-druk {
   display: flex;
