@@ -56,7 +56,7 @@
     comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .25;
     // Korekta miksu (dzwiek.js, 2026-11-17): efekty na pierwszym planie — lekkie podbicie
     // czytelności (+2,5 dB przy 3 kHz). Przełącznik „korekta” w mikserze zdejmuje je razem z resztą.
-    master = ctx.createGain(); master.gain.value = glosnosc;
+    master = ctx.createGain(); master.gain.value = glosnosc*CALOSC;
     prezencja = ctx.createBiquadFilter(); prezencja.type = 'peaking'; prezencja.frequency.value = 3000; prezencja.Q.value = .9;
     let kor = true; try { kor = localStorage.getItem('alpinista:korekta') !== '0'; } catch {}
     prezencja.gain.value = kor ? 2.5 : 0;
@@ -862,6 +862,7 @@
 
   // ---------- przełącznik, głośność, podpięcie pod silnik ----------
   let glosnosc = .8;
+  const CALOSC = .9;   // całość ciszej o 0,1 (autor, 2026-12-08) — ten sam mnożnik co w dzwiek.js
   // wyrównanie poziomów po pomiarze (Dzwieki.zmierz): ciche szkice podciągnięte do reszty
   const POZIOM = {szron: 1.8, 'puf~': 2, kadr: 1.6, oszus: 1.8, 'dwa~': 1.4, swietliki: .6, dwa: 3.2, choinka: .5, brocken: 2.2, 'klik~': 1.5, wtf: .56, 'wtf-stary': .56, 'most-stary': 1.5, oczami: 1.3};
   const graj = new Map();                          // nazwa → szyna grającego dźwięku
@@ -923,7 +924,7 @@
     prz.textContent = przestrzen ? 'przestrzeń: wł.' : 'przestrzeń: wył.';
     prz.setAttribute('aria-pressed', String(przestrzen));
   });
-  if (suw) suw.addEventListener('input', () => { glosnosc = +suw.value; if (master) master.gain.setTargetAtTime(glosnosc, A.currentTime, .05); });
+  if (suw) suw.addEventListener('input', () => { glosnosc = +suw.value; if (master) master.gain.setTargetAtTime(glosnosc*CALOSC, A.currentTime, .05); });
 
   // pomiar do strojenia poziomów: await Dzwieki.zmierz() → szczyt i RMS każdego dźwięku (render offline)
   // atrapa zapalnika na środku ekranu — dla efektów, które liczą tor od miejsca frazy (mikser)

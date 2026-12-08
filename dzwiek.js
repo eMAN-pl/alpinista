@@ -19,20 +19,22 @@
   // rozdział → plik tła (Dolina Pięciu Stawów, Kozi Wierch i Mnich mają jedno wspólne — autor)
   const TLA = {
     wstep: 'wstep', pilsko: 'pilsko',
-    'dolina-pieciu-stawow': 'tatry', 'kozi-wierch': 'tatry', mnich: 'tatry',
+    'dolina-pieciu-stawow': 'tatry-zamiec', 'kozi-wierch': 'tatry-zamiec', mnich: 'tatry-zamiec',   // 2026-12-08: nowy wiatr (autor; stary „tatry” za mocny)
     marmolada: 'marmolada', everest: 'everest', 'babia-gora': 'babia-gora', rysy: 'rysy', 'gran-paradiso': 'gran-paradiso', grossglockner: 'everest',   // ten sam wiatr co Everest (autor)
     skalka: 'skalka', 'mont-blanc': 'mont-blanc',
   };
   const NAZWY = {
-    wstep: 'Strona główna i wstęp — wiatr', pilsko: 'Pilsko — las, ptaki', tatry: 'Dolina, Kozi Wierch, Mnich — wiatr',
+    wstep: 'Strona główna i wstęp — wiatr', pilsko: 'Pilsko — las, ptaki', tatry: 'Tatry — dawny wiatr (nieużywany)', 'tatry-zamiec': 'Dolina, Kozi Wierch, Mnich — wiatr w zamieci',
     marmolada: 'Marmolada — łagodny wiatr', everest: 'Everest i Grossglockner — wiatr', 'babia-gora': 'Babia Góra — wichura', rysy: 'Rysy — łagodny deszcz', 'gran-paradiso': 'Gran Paradiso — śnieżyca', skalka: 'Skalka — las, wiatr, ptaki', 'mont-blanc': 'Mont Blanc — wiatr',
   };
   // Poziomy domyślne (mnożniki). Tu wpisujemy wynik z miksera autora.
   // 2026-12-07: wpisane pierwsze ustawienia autora z miksera (wstęp–Mnich): tła ×1,3, whoosh ×1,1, muzyka ×0,5,
   // kroki-snieg ×1,05 (z .8), serce ×1,2, karabinek ×1,1, sprzęt ×1,15, Sommerso ×0,9. Efekty: dzwieki-efektow.js.
   const POZIOMY = { grupy: { tla: 1.3, wstep: 1.1, muzyka: .5 },
-    tla: { pilsko: .81, tatry: .9, 'gran-paradiso': 1.1, 'kroki-snieg': .84, 'epizody/serce': 1.2, 'epizody/karabinek': 1.1, 'epizody/sprzet': 1.15, 'epizody/maska': 1.2 },
-    wstep: { whoosh: 1 }, muzyka: { pilsko: .95, wybor: .9 } };
+    tla: { pilsko: .81, 'tatry-zamiec': .9, marmolada: .9, 'gran-paradiso': 1.1, 'kroki-snieg': .84, 'epizody/serce': 1.4, 'epizody/karabinek': 1.1, 'epizody/sprzet': 1.15, 'epizody/maska': 1.2, 'epizody/oddech-wstep': .3 },
+    wstep: { whoosh: 1 }, muzyka: { wybor: .9,   // utwory rozdziałów po ×0,75 (autor, 2026-12-08; Pilsko było .95)
+      pilsko: .75, dolina: .75, kozi: .75, mnich: .75, marmolada: .75, everest: .75, 'babia-gora': .75, rysy: .75,
+      'gran-paradiso': .75, grossglockner: .75, skalka: .75, 'mont-blanc': .75 } };
   const GLOS_TLA = .8, GLOS_WHOOSH = .45, GLOS_MUZYKI = .3;    // muzyka to delikatne tło pod resztą dźwięków (autor, 2026-11-16)
   // Muzyka rozdziału (autor, 2026-11-16): cały utwór w pętli, dopóki czytelnik jest w swoim
   // rozdziale; po wyjściu gaśnie, po powrocie gra dalej od miejsca, w którym skończył. Utwory
@@ -61,9 +63,10 @@
       { n: E('smiech-dzieci'), pierwszy: [25, 45], przerwa: [80, 150], max: 3, glos: .55, dal: [.55, 1] } ],
     'dolina-pieciu-stawow': [
       { n: E('kroki-skaly'), pierwszy: [6, 12], przerwa: [22, 45], glos: .8, dal: [.2, .7] },
+      // 2026-12-08: przeniesione na „W okolicy Granatów” (noga szuka oparcia) — autor.
       // serce przy WTF na Orlej Perci (autor, 2026-12-07): rusza, gdy czytelnik dojdzie do „przede mną stanęła
       // pionowa ściana”, i bije dalej przez „Ściana. Koniec ścieżki. WTF…”. Raz, nie losowo.
-      { n: E('serce'), przy: /stanęła pionowa ściana/, dl: [8, 10], glos: .6, dal: [.6, .8] } ],
+      { n: E('serce'), przy: /W\sokolicy Granatów/, dl: [8, 10], glos: 1, dal: [.2, .4] } ],   // bliżej i głośniej — z .6 / [.6, .8] ginęło (autor, 2026-12-08)
     'kozi-wierch': [
       { n: E('kroki-szlak'), dl: [10, 18], pierwszy: [5, 10], przerwa: [20, 40], glos: 1.4, dal: [.1, .6] } ],
     mnich: [
@@ -126,7 +129,7 @@
   // Gran Paradiso jest o 11 dB cichsza od reszty (prawie sam niski szum), pełne podbicie dudniłoby.
   // Przełącznik „korekta” w mikserze wyłącza całość — do porównania ze słuchu.
   const LUFS = {
-    tlo: { wstep: -21.6, pilsko: -26.4, tatry: -24.8, marmolada: -27.7, everest: -24.8, 'babia-gora': -24.6, rysy: -27.9,
+    tlo: { wstep: -21.6, pilsko: -26.4, tatry: -24.8, 'tatry-zamiec': -35.8, marmolada: -27.7, everest: -24.8, 'babia-gora': -24.6, rysy: -27.9,
       'gran-paradiso': -37.5, skalka: -28.7, 'mont-blanc': -25.9, 'kroki-snieg': -30.9 },
     muzyka: { wybor: -13.6, pilsko: -14.2, dolina: -14.9, kozi: -14.8, mnich: -14.4, marmolada: -14.9, everest: -15.1,
       'babia-gora': -14.3, rysy: -15.3, 'gran-paradiso': -15.2, grossglockner: -15.4, skalka: -15.2, 'mont-blanc': -14.6 },
@@ -172,6 +175,7 @@
   const poziomWhoosh = () => GLOS_WHOOSH*mn('wstep', 'whoosh')*mn('grupy', 'wstep');
 
   // ---------- kontekst: tworzy go script.js w kliknięciu (iOS wymaga gestu) ----------
+  const CALOSC = .9;   // głośność całego dźwięku (tła, epizody, muzyka); efekty: dzwieki-efektow.js
   let A = null, wyjscie = null, grupaTla = null, grupaMuzyki = null, tor = null;
   // Tor (stały; korekta tylko przestawia parametry, więc przełączanie nie przerywa dźwięku):
   //   tło:    grupaTla → górnoprzepustowy 80 Hz → półka −2 dB poniżej 200 Hz → wyjście
@@ -192,7 +196,9 @@
     };
     tor.pog.buffer = impuls(2.6);
     wyjscie = A.createGain();
-    wyjscie.connect(tor.cisza).connect(tor.limit).connect(A.destination);
+    // Całość ciszej o 0,1 (autor, 2026-12-08): stały mnożnik przed limiterem, ten sam co w dzwieki-efektow.js.
+    tor.calosc = A.createGain(); tor.calosc.gain.value = CALOSC;
+    wyjscie.connect(tor.cisza).connect(tor.calosc).connect(tor.limit).connect(A.destination);
     tor.uszy.connect(wyjscie);
     grupaTla = A.createGain(); grupaTla.connect(tor.tloHp).connect(tor.tloDol).connect(tor.uszy);
     // tło i epizody wchodzą do grupy osobnymi szynami — wskaźniki miksera mierzą je oddzielnie
