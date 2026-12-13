@@ -982,7 +982,10 @@
       // Czytelnik sam go włączył, więc sesja „playback” jest tu na miejscu (Safari 17+).
       if (navigator.audioSession) navigator.audioSession.type = "playback";
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!window.alpinistaCtx && Ctx) window.alpinistaCtx = new Ctx();
+      // Telefon: większy bufor dźwięku („playback”). Z domyślnym, najmniejszym buforem słabszy procesor
+      // nie nadążał przy muzyce z efektami i muzyka się rwała (zgłoszenie z Androida, 2026-12-13).
+      // Opóźnienie rośnie o kilkadziesiąt ms — przy tych dźwiękach niesłyszalne. Komputer bez zmian.
+      if (!window.alpinistaCtx && Ctx) window.alpinistaCtx = new Ctx(matchMedia("(pointer: coarse)").matches ? { latencyHint: "playback" } : undefined);
       window.alpinistaCtx?.resume();
     } catch { /* bez Web Audio strona zostaje cicha */ }
   }

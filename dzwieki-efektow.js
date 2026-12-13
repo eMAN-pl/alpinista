@@ -48,7 +48,8 @@
     return buf;
   }
   // jeden kontekst dźwięku na całą stronę — tworzy go script.js w kliknięciu (iOS wymaga gestu)
-  const wspolny = () => window.alpinistaCtx || (window.alpinistaCtx = new (window.AudioContext || window.webkitAudioContext)());
+  const DOTYK = matchMedia('(pointer: coarse)').matches;
+  const wspolny = () => window.alpinistaCtx || (window.alpinistaCtx = new (window.AudioContext || window.webkitAudioContext)(DOTYK ? {latencyHint: 'playback'} : undefined));
   function przygotuj(ctx) {
     A = ctx;
     if (B.sr !== ctx.sampleRate) bufory(ctx.sampleRate);
@@ -61,7 +62,9 @@
     let kor = true; try { kor = localStorage.getItem('alpinista:korekta') !== '0'; } catch {}
     prezencja.gain.value = kor ? 2.5 : 0;
     master.connect(prezencja).connect(comp).connect(ctx.destination); wyjscieE = comp;
-    rev = ctx.createConvolver(); rev.buffer = PROPOZYCJA ? impuls(ctx, 1.6, 2) : impuls(ctx, 3.4, 2.4);
+    // Na telefonie pogłos efektów krótszy (3,4 → 2,2 s): liczy się bez przerwy razem z pogłosem muzyki,
+    // a słabszy procesor nie nadążał i muzyka się rwała (zgłoszenie z Androida, 2026-12-13).
+    rev = ctx.createConvolver(); rev.buffer = PROPOZYCJA ? impuls(ctx, 1.6, 2) : impuls(ctx, DOTYK ? 2.2 : 3.4, 2.4);
     wet = ctx.createGain(); wet.gain.value = .8; wet.connect(rev).connect(master);
   }
 

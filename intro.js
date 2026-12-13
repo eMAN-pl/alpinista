@@ -100,7 +100,10 @@
   function sizeCanvas() {
     if (!useGL) return;
     const sc = Math.min(.6, 640 / stage.clientWidth);
-    canvas.width = Math.round(stage.clientWidth * sc); canvas.height = Math.round(stage.clientHeight * sc);
+    const w = Math.round(stage.clientWidth * sc), h = Math.round(stage.clientHeight * sc);
+    // Przypisanie rozmiaru czyści płótno — na telefonie „resize” przychodzi przy każdym schowaniu
+    // paska adresu, więc mgła migała. Rozmiar zmieniamy tylko wtedy, gdy naprawdę się zmienił.
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, canvas.width, canvas.height);
     tempoEkranu = Math.min(2.5, Math.max(1, MGLA_WYS / stage.clientHeight));
   }
@@ -135,7 +138,9 @@
   let p = 0, target = 0, lastT = 0, flashAt = -1e9, nextFlash = 0, inStorm = false;
   const SLAJDY = [.33, .47, .70];       // początki cytatów: Ósma godzina, 14:10, 20 minut do szczytu
   let pPop = Infinity;                  // pierwsza klatka niczego nie ogłasza — strona mogła się otworzyć w środku
-  const progress = () => { const r = intro.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+  // Postęp liczony od wysokości sceny, nie okna: na telefonie okno zmienia wysokość razem z paskiem
+  // adresu i slajdy przeskakiwały w miejscu. Scena przykleja się do dołu sekcji, gdy -top = height − scena.
+  const progress = () => { const r = intro.getBoundingClientRect(); return clamp(-r.top / (r.height - stage.clientHeight)); };
 
   function render(time) {
     const dt = Math.min(.1, Math.max(0, (time - lastT) / 1000)); lastT = time;

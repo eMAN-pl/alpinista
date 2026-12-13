@@ -183,6 +183,14 @@
 @media (hover: hover) and (pointer: fine) {
   .we-stage { height: 100vh; }
 }
+/* Telefon (zgłoszenie czytelniczki, Chrome na Androidzie, 2026-12-13): przy przewijaniu pasek
+   adresu się chowa, ekran rośnie o ok. 56 px, a scena o wysokości „małego” ekranu (svh) odsłaniała
+   pod zdjęciem ciemny pas. Teraz scena ma wysokość „dużego” ekranu (lvh) i zawsze go wypełnia;
+   wskazówka „Przewiń” podnosi się o wysokość paska, żeby nie chowała się pod nim. */
+@media (pointer: coarse) {
+  .we-stage { height: 100lvh; }
+  .we-hint { bottom: calc(26px + 100lvh - 100svh); }
+}
 /* Trzecie zabezpieczenie: na końcu intro scena stoi przy dolnej krawędzi sekcji, a zdjęcie lodowca
    jest wyższe od sceny — sekcja przycina wszystko, co wystaje pod nią (overflow: clip nie psuje sticky). */
 .wejscie { overflow: clip; }

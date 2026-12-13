@@ -185,7 +185,7 @@
   //   np. przy tlenie) → wyjście → cisza (miejsca bez dźwięku) → ogranicznik → głośniki
   function kontekst() {
     if (A) return A;
-    A = window.alpinistaCtx || new (window.AudioContext || window.webkitAudioContext)();
+    A = window.alpinistaCtx || new (window.AudioContext || window.webkitAudioContext)(matchMedia('(pointer: coarse)').matches ? {latencyHint: 'playback'} : undefined);
     window.alpinistaCtx = A;
     const f = (typ, hz, q = .7, g = 0) => { const n = A.createBiquadFilter(); n.type = typ; n.frequency.value = hz; n.Q.value = q; n.gain.value = g; return n; };
     tor = {
